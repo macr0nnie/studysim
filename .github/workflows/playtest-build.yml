@@ -114,11 +114,11 @@ jobs:
           path: ${{ matrix.output }}
           retention-days: 14
 
-      # main -> playtest page (playtest-<platform> channels); release -> public page, only once ITCH_RELEASE_TARGET is set.
+      # main -> playtest page only once ITCH_TARGET is set (no default: a missing itch project fails the push); release -> public page once ITCH_RELEASE_TARGET is set.
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-          TARGET: ${{ github.ref == 'refs/heads/main' && (vars.ITCH_TARGET || 'macronnie/lofilife-playtest') || (github.ref == 'refs/heads/release' && vars.ITCH_RELEASE_TARGET || '') }}
+          TARGET: ${{ github.ref == 'refs/heads/main' && vars.ITCH_TARGET || (github.ref == 'refs/heads/release' && vars.ITCH_RELEASE_TARGET || '') }}
           CHANNEL: ${{ github.ref == 'refs/heads/main' && 'playtest-' || '' }}${{ matrix.channel }}
           USERVERSION: ${{ needs.licence.outputs.version }}+${{ github.run_number }}
         run: |
@@ -201,11 +201,11 @@ jobs:
           path: lofilife-mac.zip
           retention-days: 14
 
-      # main -> playtest page (playtest-<platform> channels); release -> public page, only once ITCH_RELEASE_TARGET is set.
+      # main -> playtest page only once ITCH_TARGET is set (no default: a missing itch project fails the push); release -> public page once ITCH_RELEASE_TARGET is set.
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-          TARGET: ${{ github.ref == 'refs/heads/main' && (vars.ITCH_TARGET || 'macronnie/lofilife-playtest') || (github.ref == 'refs/heads/release' && vars.ITCH_RELEASE_TARGET || '') }}
+          TARGET: ${{ github.ref == 'refs/heads/main' && vars.ITCH_TARGET || (github.ref == 'refs/heads/release' && vars.ITCH_RELEASE_TARGET || '') }}
           CHANNEL: ${{ github.ref == 'refs/heads/main' && 'playtest-' || '' }}mac
           USERVERSION: ${{ needs.licence.outputs.version }}+${{ github.run_number }}
         run: |
@@ -233,6 +233,7 @@ jobs:
 
   github-release:
     needs: [licence, build]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' # a manual run on another branch is a build check only
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -35,7 +35,7 @@ If your Unity account uses a login code (two-step), the build may fail at activa
 
 1. On itch.io, create a new project, e.g. `lofilife-playtest`. Set it to **Restricted** (password or invite only) or keep it as a draft, so playtest builds don't show on the real store page.
 2. Get an API key at https://itch.io/user/settings/api-keys and add it as secret `BUTLER_API_KEY`.
-3. Only if your playtest project's URL isn't `macronnie.itch.io/lofilife-playtest`: add variable `ITCH_TARGET` = `macronnie/<project-name>`.
+3. Add repository variable `ITCH_TARGET` = `macronnie/<project-name>` (e.g. `macronnie/lofilife-playtest`). Main skips itch until it is set; it must name a project that exists, or the push fails with "invalid game".
 4. After the first successful run, in the itch project's Edit page, tick **"This file will be played in the browser"** on the `playtest-web` upload. itch remembers it for later pushes.
 
 Channels: `playtest-web` (browser build), `playtest-windows` and `playtest-mac` (zip downloads).

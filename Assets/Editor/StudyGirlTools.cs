@@ -4,12 +4,12 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// Stage 6 import test for the StudyGirl character (Blender export StudyGirl_v001.fbx).
+// Stage 6 import test for the StudyGirl character (Blender export StudyGirl_v003.fbx).
 // Study Sim > Character > Set Up StudyGirl: Humanoid import, clip loop flags, Animator Controller (Tier 1 flow), test prefab.
 public static class StudyGirlTools
 {
     const string Folder = "Assets/ART/Character/StudyGirl/";
-    const string ModelPath = Folder + "StudyGirl_v001.fbx";
+    const string ModelPath = Folder + "StudyGirl_v003.fbx";
     const string ControllerPath = Folder + "StudyGirl.controller";
     const string PrefabPath = Folder + "StudyGirl.prefab";
 
@@ -107,7 +107,7 @@ public static class StudyGirlTools
         T(wake, study, 0.95f);
         foreach (var s in new[] { study, type, sad })
             T(s, cheer).AddCondition(AnimatorConditionMode.If, 0, "Cheer");
-        T(cheer, study, 0.98f);
+        T(cheer, study, 0.98f).duration = 0.5f;   // arms come down from the V: a short blend reads as a snap
         EditorUtility.SetDirty(ac);
     }
 

@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// StudyGirl character set-up. StudyGirl.fbx = Blender export v005 (Tier 1 + Tier 2 clips); the name stays fixed so the asset GUID does too.
+// StudyGirl character set-up. StudyGirl.fbx = Blender export v007 (Tier 1 + Tier 2 clips); the name stays fixed so the asset GUID does too.
 // Study Sim > Character > Set Up StudyGirl: Humanoid import, clip loop flags, Animator Controller, test prefab.
 public static class StudyGirlTools
 {
@@ -102,7 +102,7 @@ public static class StudyGirlTools
         // Tier 2 loops: Activity 4..6 from Studying, back when Activity changes
         var loops2 = new[] { "Writing", "Thinking", "ListenMusic" }
             .Select((n, i) => (state: S(n, new Vector2(750, -360 + 90 * i)), act: 4 + i)).ToArray();
-        foreach (var (st, act) in loops2) { Act(T(study, st), act); Act(T(st, study), act, false); }
+        foreach (var (st, act) in loops2) { Act(T(study, st), act); var back = T(st, study); Act(back, act, false); back.duration = 0.5f; }   // Thinking: hand comes down from the chin
         // Tier 2 one-shots: a trigger from Studying, then straight back (each clip starts and ends in the Studying pose)
         foreach (var (n, i) in OneShots.Select((n, i) => (n, i)))
         {

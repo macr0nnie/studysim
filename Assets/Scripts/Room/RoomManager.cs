@@ -1628,7 +1628,10 @@ public class RoomManager : MonoBehaviour
         // Packs are modelled at different scales, so a known kind is sized to its real-world length against the 4 m floor
         // (not the wall, which is taller in some rooms), keeping every piece in step with the room and with each other.
         // Never taller than the wall or wider than most of the room. Unknown kinds only shrink when too big.
-        float factor = RealSize(piece) is float metres
+        FurnitureItem item = ItemOf(piece);
+        float factor = item != null && item.realScale
+            ? Mathf.Min(room / 4f / (sizes.TryGetValue(piece, out float now) ? now : 1f), wall * 0.9f / b.size.y) // 1 m on a 4 m floor
+            : RealSize(piece) is float metres
             ? Mathf.Min(metres * room / 4f / longest, wall * 0.9f / b.size.y, room * 0.7f / across)
             : Mathf.Min(1f, wall * 0.85f / b.size.y, across > 0f ? room * 0.5f / across : 1f);
         if (factor > 0.92f && factor < 1.08f) return; // already about right

@@ -9,8 +9,7 @@ public class StudyCharacter : MonoBehaviour
     [Header("Study State")]
     [SerializeField] private float studyAnimationSpeed = 1f;
     
-    private static readonly int StudyingParam = Animator.StringToHash("IsStudying");
-    private static readonly int CelebrateParam = Animator.StringToHash("Celebrate");
+    private static readonly int CheerParam = Animator.StringToHash("Cheer");
     private TimerManager timer;
 
     // Rooms without a placed character get the Player prefab (Resources/Player, built by Study Sim > Create Player Prefab).
@@ -37,11 +36,12 @@ public class StudyCharacter : MonoBehaviour
         Vector3 toCam = Camera.main ? Vector3.ProjectOnPlane(Camera.main.transform.position - spot, Vector3.up) : Vector3.back;
         GameObject player = Instantiate(prefab, spot, Quaternion.LookRotation(toCam.sqrMagnitude > 0.0001f ? toCam : Vector3.back));
         player.name = "Player";
-        // shortcut: a person is ~0.9 of the bed's long side (else 2.3 desk heights, else 0.4 of the floor); tune if the models are rescaled
+        // shortcut: StudyGirl's clips sit her at a 0.38 m desk with a 1.016 m body, so she is 2.67 desk heights tall
+        // (else 0.45 of the bed's long side, else 0.4 of the floor); tune if the models are rescaled
         GameObject bed = GameObject.Find("Bed"), desk = GameObject.Find("desk");
         float height = Mathf.Min(floor.size.x, floor.size.z) * 0.4f;
-        if (bed != null && TryBounds(bed, out Bounds bb)) height = Mathf.Max(bb.size.x, bb.size.z) * 0.9f;
-        else if (desk != null && TryBounds(desk, out Bounds db)) height = db.size.y * 2.3f;
+        if (desk != null && TryBounds(desk, out Bounds db)) height = db.size.y * 2.67f;
+        else if (bed != null && TryBounds(bed, out Bounds bb)) height = Mathf.Max(bb.size.x, bb.size.z) * 0.45f;
         if (TryBounds(player, out Bounds body) && body.size.y > 0.0001f)
             player.transform.localScale *= height / body.size.y;
     }
@@ -73,8 +73,7 @@ public class StudyCharacter : MonoBehaviour
 
         if (GetComponent<CharacterBehaviour>() == null) gameObject.AddComponent<CharacterBehaviour>();
 
-        // Start in studying state
-        StartStudying();
+        animator.speed = studyAnimationSpeed;
         timer = FindAnyObjectByType<TimerManager>();
         if (timer != null) timer.OnTimerComplete += OnTimerComplete;
     }
@@ -87,12 +86,6 @@ public class StudyCharacter : MonoBehaviour
     // A cheer when a study session finishes (the timer has already flipped to the break).
     private void OnTimerComplete()
     {
-        if (!timer.IsStudySession && enabled) animator.SetTrigger(CelebrateParam);
-    }
-
-    public void StartStudying()
-    {
-        animator.SetBool(StudyingParam, true);
-        animator.speed = studyAnimationSpeed;
+        if (!timer.IsStudySession && enabled) animator.SetTrigger(CheerParam);
     }
 }

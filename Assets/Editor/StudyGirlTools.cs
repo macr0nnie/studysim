@@ -4,16 +4,17 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// Stage 6 import test for the StudyGirl character (Blender export StudyGirl_v003.fbx).
-// Study Sim > Character > Set Up StudyGirl: Humanoid import, clip loop flags, Animator Controller (Tier 1 flow), test prefab.
+// StudyGirl character set-up. StudyGirl.fbx = Blender export v005 (Tier 1 + Tier 2 clips); the name stays fixed so the asset GUID does too.
+// Study Sim > Character > Set Up StudyGirl: Humanoid import, clip loop flags, Animator Controller, test prefab.
 public static class StudyGirlTools
 {
     const string Folder = "Assets/ART/Character/StudyGirl/";
-    const string ModelPath = Folder + "StudyGirl_v003.fbx";
+    const string ModelPath = Folder + "StudyGirl.fbx";
     const string ControllerPath = Folder + "StudyGirl.controller";
     const string PrefabPath = Folder + "StudyGirl.prefab";
 
-    static readonly HashSet<string> Loops = new HashSet<string> { "Idle", "Walk", "Studying", "Typing", "Sleeping", "Sad" };
+    static readonly string[] OneShots = { "PageTurn", "StretchYawn", "Drinking", "Frustrated" };   // trigger names = clip names
+    static readonly HashSet<string> Loops = new HashSet<string> { "Idle", "Walk", "Studying", "Typing", "Sleeping", "Sad", "Writing", "Thinking", "ListenMusic" };
     // Default outfit; every other part starts hidden. Body regions hidden under clothes (same as the Blender "hides" prop).
     static readonly string[] Outfit = { "Hair_01", "Acc_02", "Top_01", "Bottom_01", "Shoes_01", "Phones_01", "Glasses_01" };
     static readonly Dictionary<string, string[]> Hides = new Dictionary<string, string[]>
@@ -69,8 +70,9 @@ public static class StudyGirlTools
         var ac = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
         ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
         ac.AddParameter("Seated", AnimatorControllerParameterType.Bool);
-        ac.AddParameter("Activity", AnimatorControllerParameterType.Int);   // 0 studying, 1 typing, 2 asleep, 3 sad
+        ac.AddParameter("Activity", AnimatorControllerParameterType.Int);   // 0 studying, 1 typing, 2 asleep, 3 sad, 4 writing, 5 thinking, 6 music
         ac.AddParameter("Cheer", AnimatorControllerParameterType.Trigger);
+        foreach (var trig in OneShots) ac.AddParameter(trig, AnimatorControllerParameterType.Trigger);
         var layers = ac.layers; layers[0].iKPass = true; ac.layers = layers;   // StudyGirlIK needs the IK pass
         var sm = ac.layers[0].stateMachine;
 
@@ -97,7 +99,19 @@ public static class StudyGirlTools
         T(idle, sitDown).AddCondition(AnimatorConditionMode.If, 0, "Seated");
         T(sitDown, study, 0.95f);
         T(standUp, idle, 0.95f);
-        foreach (var s in new[] { study, type, sad })
+        // Tier 2 loops: Activity 4..6 from Studying, back when Activity changes
+        var loops2 = new[] { "Writing", "Thinking", "ListenMusic" }
+            .Select((n, i) => (state: S(n, new Vector2(750, -360 + 90 * i)), act: 4 + i)).ToArray();
+        foreach (var (st, act) in loops2) { Act(T(study, st), act); Act(T(st, study), act, false); }
+        // Tier 2 one-shots: a trigger from Studying, then straight back (each clip starts and ends in the Studying pose)
+        foreach (var (n, i) in OneShots.Select((n, i) => (n, i)))
+        {
+            var st = S(n, new Vector2(1000, -360 + 90 * i));
+            T(study, st).AddCondition(AnimatorConditionMode.If, 0, n);
+            T(st, study, 0.95f);
+        }
+        var seatedLoops = new[] { study, type, sad }.Concat(loops2.Select(l => l.state)).ToArray();
+        foreach (var s in seatedLoops)
             T(s, standUp).AddCondition(AnimatorConditionMode.IfNot, 0, "Seated");
         Act(T(study, type), 1); Act(T(type, study), 1, false);
         Act(T(study, sad), 3); Act(T(sad, study), 3, false);
@@ -105,7 +119,7 @@ public static class StudyGirlTools
         T(fall, sleep, 0.95f);
         Act(T(sleep, wake), 2, false);
         T(wake, study, 0.95f);
-        foreach (var s in new[] { study, type, sad })
+        foreach (var s in seatedLoops)
             T(s, cheer).AddCondition(AnimatorConditionMode.If, 0, "Cheer");
         T(cheer, study, 0.98f).duration = 0.5f;   // arms come down from the V: a short blend reads as a snap
         EditorUtility.SetDirty(ac);

@@ -116,17 +116,23 @@ public static class FurnitureStoreTools
     {
         AddModelPieces();
         foreach (var pack in Packs) AddPack(pack.items, pack.folders);
+        // Our own Blender packs: every folder under OwnPacks is a pack, its FBX models become store items.
+        if (AssetDatabase.IsValidFolder(OwnPacks))
+            foreach (string folder in AssetDatabase.GetSubFolders(OwnPacks)) AddPack(Path.GetFileName(folder), new[] { folder }, "t:Model");
         Reclassify();
         RoomSurfacesTools.BuildIfMissing();
     }
 
-    static void AddPack(string packName, string[] packFolders)
+    // Exported by ArtSource/lofilife_blender_export.py each time a .blend in ArtSource/Furniture/<pack> is saved.
+    public const string OwnPacks = "Assets/ART/Models/Packs";
+
+    static void AddPack(string packName, string[] packFolders, string filter = "t:Prefab")
     {
         string[] folders = packFolders.Where(AssetDatabase.IsValidFolder).ToArray();
         if (folders.Length == 0) return; // not imported (yet)
         string itemFolder = $"{ItemFolder}/{packName}";
         // Only prefabs without a store item yet, so reopening the project stays fast.
-        var newPaths = AssetDatabase.FindAssets("t:Prefab", folders).Select(AssetDatabase.GUIDToAssetPath)
+        var newPaths = AssetDatabase.FindAssets(filter, folders).Select(AssetDatabase.GUIDToAssetPath)
             .Where(p => !SkipFolders.Any(f => p.ToLowerInvariant().Contains(f)))
             .Where(p => AssetDatabase.LoadAssetAtPath<FurnitureItem>($"{itemFolder}/{Path.GetFileNameWithoutExtension(p)}.asset") == null)
             .ToArray();
@@ -231,6 +237,7 @@ public static class FurnitureStoreTools
             item = ScriptableObject.CreateInstance<FurnitureItem>();
             Describe(item, prefab.name, sourcePath);
             DescribeCute(item, prefab.name, sourcePath);
+            item.realScale = sourcePath.StartsWith(OwnPacks + "/");
             AssetDatabase.CreateAsset(item, itemPath);
         }
         item.prefab = prefab;

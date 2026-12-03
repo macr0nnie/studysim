@@ -52,6 +52,9 @@ public class FurnitureItem : ScriptableObject
     [Tooltip("Chairs: yaw in degrees from the prefab's +Z to the way a sitter faces. 0 = work it out from the mesh (the backrest is the tall side).")]
     public float frontYaw;
 
+    [Tooltip("Modelled in real metres (our own Blender packs): the room scales it like a real object instead of guessing its size from its name.")]
+    public bool realScale;
+
     [Header("Character")]
     [Tooltip("Where the character sits when studying. The most recently placed piece with this on wins, so a bought chair beats the desk.")]
     public Interaction sit;

@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// StudyGirl character set-up. StudyGirl.fbx = Blender export v006 (Tier 1 + Tier 2 clips); the name stays fixed so the asset GUID does too.
+// StudyGirl character set-up. StudyGirl.fbx = Blender export v007 (Tier 1 + Tier 2 clips); the name stays fixed so the asset GUID does too.
 // Study Sim > Character > Set Up StudyGirl: Humanoid import, clip loop flags, Animator Controller, test prefab.
 public static class StudyGirlTools
 {

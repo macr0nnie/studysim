@@ -36,12 +36,8 @@ public class StudyCharacter : MonoBehaviour
         Vector3 toCam = Camera.main ? Vector3.ProjectOnPlane(Camera.main.transform.position - spot, Vector3.up) : Vector3.back;
         GameObject player = Instantiate(prefab, spot, Quaternion.LookRotation(toCam.sqrMagnitude > 0.0001f ? toCam : Vector3.back));
         player.name = "Player";
-        // shortcut: StudyGirl's clips sit her at a 0.38 m desk with a 1.016 m body, so she is 2.67 desk heights tall
-        // (else 0.45 of the bed's long side, else 0.4 of the floor); tune if the models are rescaled
-        GameObject bed = GameObject.Find("Bed"), desk = GameObject.Find("desk");
+        // A rough size until CharacterBehaviour finds a desk and fits her to it (saved furniture loads after this).
         float height = Mathf.Min(floor.size.x, floor.size.z) * 0.4f;
-        if (desk != null && TryBounds(desk, out Bounds db)) height = db.size.y * 2.67f;
-        else if (bed != null && TryBounds(bed, out Bounds bb)) height = Mathf.Max(bb.size.x, bb.size.z) * 0.45f;
         if (TryBounds(player, out Bounds body) && body.size.y > 0.0001f)
             player.transform.localScale *= height / body.size.y;
     }

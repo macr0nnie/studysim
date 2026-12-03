@@ -170,6 +170,7 @@ public class CharacterBehaviour : MonoBehaviour
         Vector3 face = Vector3.ProjectOnPlane(chairRot * localFront, Vector3.up);
         if (face.sqrMagnitude < 0.0001f) face = toDesk.sqrMagnitude > 0f ? toDesk : Vector3.back;
         rot = Quaternion.AngleAxis(item != null ? item.sit.yaw : 0f, Vector3.up) * Quaternion.LookRotation(face.normalized); // sit.yaw tunes a chair whose front is off
+        pos += rot * Vector3.forward * (SeatToFeet * transform.localScale.y); // StudyGirl's seated clips put the seat behind her feet pivot
         return true;
     }
 
@@ -286,8 +287,22 @@ public class CharacterBehaviour : MonoBehaviour
         Assign(best, wantLie, pos, rot);
     }
 
+    // From the Blender clips (anim_v007): seat centre 0.24 m behind the feet pivot at scale 1. Desk fit tuned on the PC:
+    // a 0.87 m desk needs scale 1.12 for her hips to land on the cushion.
+    private const float SeatToFeet = 0.24f, ScalePerDeskMetre = 1.12f / 0.87f;
+    private bool fitted;
+
     private void Assign(GameObject piece, bool lie, Vector3 pos, Quaternion rot)
     {
+        // Sized to the first desk she meets; the spawn size is only a guess made before the saved furniture loaded.
+        if (!fitted && !lie && NearestDesk(pos) is Bounds desk)
+        {
+            fitted = true;
+            float k = desk.size.y * ScalePerDeskMetre / transform.localScale.y;
+            transform.localScale *= k;
+            standingHeight *= k;
+            pos += rot * Vector3.forward * (SeatToFeet * (k - 1f) * transform.localScale.y / k); // SitSpot used the old scale
+        }
         if (usedPiece == null || lie != lying)
         {
             animator.SetFloat(SpeedParam, 0f);

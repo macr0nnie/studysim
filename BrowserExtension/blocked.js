@@ -14,10 +14,10 @@ async function tick() {
   const session = status && status.running && status.studying;
   $("clock").hidden = !(blocking && session);
   if (!$("clock").hidden) $("clock").textContent = `${mmss(Math.max(0, status.secondsLeft))} left`;
-  $("why").lastChild.textContent = !blocking ? " was blocked while you studied." :
+  $("why").lastChild.textContent = !blocking ? " was blocked during your focus session." :
     s.allowOnly ? " isn't on your allowed list for this session." :
-    session ? " is blocked until your study session ends." : " is blocked during your scheduled focus hours.";
-  $("title").textContent = blocking ? "Back to studying" : "Nice work";
+    session ? " is blocked until your focus session ends." : " is blocked during your scheduled focus hours.";
+  $("title").textContent = blocking ? "Back to focus" : "Nice work";
   $("back").hidden = blocking || !site;
   if (site) { $("back").href = page; $("back").textContent = `Go to ${site}`; }
   $("pass").hidden = !blocking || !site || s.strictness !== "remind";

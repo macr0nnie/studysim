@@ -16,13 +16,16 @@
     <section id="offline" class="offline" hidden>
       <img src="icons/icon128.png" alt="" width="56" height="56">
       <p class="big">Open lofilife to connect</p>
-      <p class="muted small">This extension works with the lofilife desktop game on this computer. Start the game and open your room, and it connects by itself. Blocking still works on its schedule.</p>
+      <p class="muted small">This extension is the browser side of lofilife, a cozy desktop focus game where focused time turns into furniture for your room. Start the game and it connects by itself.</p>
+      <a class="btn primary" href="https://macronnie.itch.io/lofilife" target="_blank" rel="noopener">Get lofilife</a>
+      <button id="toBlocking" class="link wide">Set up blocking without the game</button>
+      <p class="muted small">Game open but not connecting? Check Settings &gt; Browser extension in the game.</p>
     </section>
 
     <section id="view-focus" class="focus" hidden>
-      <button id="tagBtn" class="kicker" title="Change what this session is logged under">Study</button>
+      <button id="tagBtn" class="kicker" title="Change what this session is logged under">Focus</button>
       <form id="tagForm" class="tagform" hidden>
-        <input id="tag" list="tagOptions" maxlength="24" placeholder="What are you studying?" aria-label="Tag for this session">
+        <input id="tag" list="tagOptions" maxlength="24" placeholder="What are you working on?" aria-label="Tag for this session">
         <datalist id="tagOptions"></datalist>
         <button type="submit" class="btn primary">Set</button>
       </form>
@@ -49,7 +52,7 @@
       <div class="trio">
         <div><b id="streak">0</b><span>day streak</span></div>
         <div><b id="today">0m</b><span>today</span></div>
-        <div><b id="top">–</b><span>most studied</span></div>
+        <div><b id="top">–</b><span>top tag</span></div>
       </div>
       <div class="level card">
         <div class="row-between"><strong id="level">Level 1</strong><span id="xpText" class="muted small">0 / 100 XP</span></div>
@@ -59,7 +62,7 @@
     </section>
 
     <section id="view-block" hidden>
-      <div id="lockNote" class="note" hidden>Locked until this study session ends.</div>
+      <div id="lockNote" class="note" hidden>Locked until this focus session ends.</div>
       <fieldset id="blockForm">
         <div class="seg" role="tablist" aria-label="Blocking">
           <button type="button" role="tab" data-pane="lists" aria-selected="true">Block lists</button>
@@ -89,8 +92,8 @@
             <label class="row-between switch-row"><span><b>Allow only these sites</b><span class="muted small block">Every other site is blocked while blocking is on</span></span>
               <input type="checkbox" id="allowOnly" class="switch"></label>
             <div id="studySites" class="sites"></div>
-            <form class="add" data-list="study"><input placeholder="Add a site you need, e.g. canvas.com" aria-label="Add an allowed site"><button class="btn">Add</button></form>
-            <p class="muted small help">These are also your study sites: time on them earns focus XP.</p>
+            <form class="add" data-list="study"><input placeholder="Add a site you need, e.g. github.com" aria-label="Add an allowed site"><button class="btn">Add</button></form>
+            <p class="muted small help">These are also your work sites: time on them earns focus XP.</p>
           </div>
         </div>
 

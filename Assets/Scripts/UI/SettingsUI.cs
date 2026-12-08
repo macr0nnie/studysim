@@ -143,7 +143,7 @@ public class SettingsUI : MonoBehaviour
         }
         if (!bridge.IsListening)
         {
-            SetStatus(DangerColor, "Not listening. Another program may be using port 8080; close it and press Reconnect."
+            SetStatus(DangerColor, "Not listening. Other programs are using the extension's ports; close one and press Reconnect."
                 + (bridge.ListenError.Length > 0 ? $"\n<size={CaptionSize}>{bridge.ListenError}</size>" : ""));
             return;
         }
@@ -179,7 +179,7 @@ public class SettingsUI : MonoBehaviour
 
     private const string SetupInfo =
         "lofilife browser extension setup\n" +
-        "Send POST requests to http://localhost:8080/ with a plain word or JSON {\"action\":\"...\",\"minutes\":25}:\n" +
+        "Send POST requests to http://localhost:47615/ (or 47616, 47617) with a plain word or JSON {\"action\":\"...\",\"minutes\":25}:\n" +
         "  start, pause, reset: control the timer\n" +
         "  set: study length in minutes (5-120, timer stopped)\n" +
         "  focus: on a study site, +1 XP at most once a minute\n" +
@@ -187,7 +187,7 @@ public class SettingsUI : MonoBehaviour
         "    every 45 s while it stays open (during a study session the room falls apart and coins drain)\n" +
         "  back: left the distracting site (ends it, no XP)\n" +
         "  ping: connection check\n" +
-        "GET http://localhost:8080/ returns {\"running\",\"studying\",\"secondsLeft\",\"mode\",\"strict\",\"distracted\"} so the\n" +
+        "GET on the same address returns {\"running\",\"studying\",\"secondsLeft\",\"mode\",\"strict\",\"distracted\"} so the\n" +
         "extension can follow the timer, e.g. block distracting sites during a strict session.";
 
     // ---------- UI construction ----------

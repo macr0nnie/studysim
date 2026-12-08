@@ -1,6 +1,6 @@
 // Checks the blocking rules in shared.js. Run: node BrowserExtension/tests/shared.test.js
 const fs = require('fs'), assert = require('assert');
-eval(fs.readFileSync(require('path').join(__dirname, '../shared.js'), 'utf8').replace(/^const /gm, 'var '));
+eval(fs.readFileSync(require('path').join(__dirname, '../shared.js'), 'utf8').replace(/^(const|let) /gm, 'var '));
 const s = { ...DEFAULTS, lists: { ...DEFAULTS.lists }, schedule: { ...DEFAULTS.schedule } };
 assert(isDistracting('www.youtube.com', s));
 assert(!isDistracting('notyoutube.com', s));
@@ -27,4 +27,13 @@ assert(hasPass('www.youtube.com', { 'youtube.com': 2000 }, 1000));
 assert(hasPass('youtube.com', { 'www.youtube.com': 2000 }, 1000));
 assert(!hasPass('www.youtube.com', { 'youtube.com': 500 }, 1000));
 assert(!hasPass('reddit.com', { 'youtube.com': 2000 }, 1000));
-console.log('shared.js checks pass');
+// gameStatus skips a busy or foreign port, remembers the one the game answered on, and gives null when none does
+(async () => {
+  global.fetch = async url => url.includes(':47616/') ? { json: async () => ({ secondsLeft: 60 }) }
+    : url.includes(':47615/') ? { json: async () => ({ hello: 'other app' }) } : Promise.reject(new Error('refused'));
+  assert.strictEqual((await gameStatus()).secondsLeft, 60);
+  assert.strictEqual(GAME, 'http://localhost:47616/');
+  global.fetch = async () => { throw new Error('refused'); };
+  assert.strictEqual(await gameStatus(), null);
+  console.log('shared.js checks pass');
+})();

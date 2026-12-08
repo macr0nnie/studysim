@@ -18,6 +18,7 @@ function show(v) {
 }
 for (const tab of document.querySelectorAll(".tabbar button"))
   tab.addEventListener("click", () => { show(tab.dataset.view); chrome.storage.local.set({ view: tab.dataset.view }); });
+$("toBlocking").addEventListener("click", () => show("block"));
 
 // ---- Focus
 async function refresh() {
@@ -36,7 +37,7 @@ async function refresh() {
   if (status.studying && status.phaseSeconds) studyMinutes = Math.round(status.phaseSeconds / 60);
   $("clock").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   $("phaseBar").style.width = status.phaseSeconds ? `${Math.min(100, 100 * (1 - s / status.phaseSeconds))}%` : "0";
-  const phase = !running ? "Paused" : status.studying ? "Study" : "Break";
+  const phase = !running ? "Paused" : status.studying ? "Focus" : "Break";
   const hasTag = status.tag !== undefined; // older game builds don't send tags
   $("tagBtn").textContent = phase + (hasTag && status.tag ? ` · ${status.tag}` : "") + (hasTag ? " ▾" : "");
   $("tagBtn").disabled = !hasTag;

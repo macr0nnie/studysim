@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Welcome · lofilife Focus</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="page welcome">
+  <main>
+    <header class="top">
+      <img src="icons/icon48.png" alt="" class="logo" width="32" height="32">
+      <h1>Welcome to lofilife Focus</h1>
+    </header>
+    <p class="muted">Three quick steps. You can change all of this later from the toolbar icon.</p>
+
+    <section class="card step">
+      <h2><span class="num" aria-hidden="true">1</span>Open the game</h2>
+      <p class="muted small">The extension talks to the lofilife desktop game on this computer. Start it and this updates by itself.</p>
+      <p class="row-between"><span id="pill" class="pill" role="status">Looking for lofilife…</span>
+        <a id="get" class="btn primary" href="https://macronnie.itch.io/lofilife" target="_blank" rel="noopener">Get lofilife</a></p>
+    </section>
+
+    <section class="card step">
+      <h2><span class="num" aria-hidden="true">2</span>Choose when to block</h2>
+      <p class="muted small">Social media and video sites are on the block list to start. Edit the lists any time on the Blocking tab.</p>
+      <div class="seg" data-setting="block" role="group" aria-label="Block distracting sites during">
+        <button type="button" data-value="always">Every focus session</button>
+        <button type="button" data-value="strict">Strict focus sessions only</button>
+        <button type="button" data-value="off">Never</button>
+      </div>
+    </section>
+
+    <section class="card step">
+      <h2><span class="num" aria-hidden="true">3</span>Pin it</h2>
+      <p class="muted small">Click the puzzle piece in Chrome's toolbar and pin lofilife Focus. The icon then shows the minutes left in your session.</p>
+    </section>
+
+    <p class="muted small privacy">The extension checks only the name of the site you're on (like youtube.com), and only shares it with the game on your own computer. No accounts, no tracking.</p>
+  </main>
+  <script src="shared.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

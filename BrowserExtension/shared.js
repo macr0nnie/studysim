@@ -1,5 +1,7 @@
-// Shared by the background worker and the pages. The game listens on localhost:8080.
-const GAME = "http://localhost:8080/";
+// Shared by the background worker and the pages. The game listens on the first free port of these
+// (same list as ChromeWebEx.Ports). Not 8080: dev servers and other apps often hold it.
+const PORTS = [47615, 47616, 47617];
+let GAME = `http://localhost:${PORTS[0]}/`; // the port the game answered on last
 
 // Ready-made block lists the player switches on in the popup. "custom" is their own list.
 const PRESETS = {
@@ -15,7 +17,7 @@ const DEFAULTS = {
   custom: [],
   study: ["docs.google.com", "notion.so", "wikipedia.org", "khanacademy.org", "quizlet.com", "scholar.google.com"], // earn XP; the only sites open in allow-only mode
   allowOnly: false,
-  block: "strict", // when sessions block: "off" | "strict" (only strict-focus sessions) | "always" (every study session)
+  block: "always", // when sessions block: "off" | "strict" (only strict-focus sessions) | "always" (every study session)
   strictness: "block", // "remind" (a nudge page you can click through) | "block" | "lock" (also no settings changes mid-session)
   schedule: { on: false, days: [1, 2, 3, 4, 5], from: "09:00", to: "17:00" }, // blocks even with the game closed; days 0 = Sunday
 };
@@ -79,15 +81,18 @@ async function send(action, extra = {}) {
 }
 
 // {running, studying, secondsLeft, mode, strict, distracted}, or null when the game isn't running.
+// Tries the last good port first, then the others, and remembers which one answered.
 async function gameStatus() {
-  try {
-    // A short timeout so a stuck port reads as offline instead of "Connecting" forever.
-    const res = await fetch(GAME, { cache: "no-store", signal: AbortSignal.timeout(2000) });
-    const status = await res.json();
-    return status && typeof status.secondsLeft === "number" ? status : null; // something else on port 8080 isn't the game
-  } catch {
-    return null;
+  const urls = [GAME, ...PORTS.map(p => `http://localhost:${p}/`).filter(u => u !== GAME)];
+  for (const url of urls) {
+    try {
+      // A short timeout so a stuck port reads as offline instead of "Connecting" forever.
+      const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(2000) });
+      const status = await res.json();
+      if (status && typeof status.secondsLeft === "number") { GAME = url; return status; } // anything else on the port isn't the game
+    } catch {}
   }
+  return null;
 }
 
 // Toolbar badge: minutes left while connected (lavender = studying, green = break, grey = paused), blank otherwise.

@@ -8,6 +8,8 @@ const CHECK_MINUTES = 0.5; // Chrome's shortest alarm; the game waits 45 s befor
 // Every time the worker starts, not only on install: an alarm can go missing (for example after the extension is
 // switched off and on), and then focus hours would never start.
 chrome.alarms.get("check").then(a => { if (!a) chrome.alarms.create("check", { periodInMinutes: CHECK_MINUTES }); });
+// First install: a one-page welcome that connects the game and picks when to block.
+chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason === "install") chrome.tabs.create({ url: "welcome.html" }); });
 chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === "check") check(); });
 chrome.tabs.onActivated.addListener(() => check());
 chrome.tabs.onUpdated.addListener((tabId, change, tab) => { if (change.url && tab.active) check(); });

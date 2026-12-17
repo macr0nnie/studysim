@@ -5,7 +5,8 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 
-// Local bridge for the study Chrome extension. The extension POSTs to http://localhost:8080/ with either a
+// Local bridge for the study Chrome extension. The extension POSTs to http://localhost:47615/ (or the next
+// free port in Ports) with either a
 // plain word or JSON {"action": "...", "minutes": 25}:
 //   start | pause | reset   control the study timer
 //   set                     set the study length in minutes (5-120), only while the timer is stopped
@@ -67,7 +68,9 @@ public class ChromeWebEx : MonoBehaviour
         public string panel, card, selected, tab, muted, button, text, accent, xp, danger;
     }
 
-    public const string Address = "http://localhost:8080/";
+    // Tried in order; the extension tries the same list. Not 8080: dev servers and other apps often hold it.
+    public static readonly int[] Ports = { 47615, 47616, 47617 };
+    public static string Address { get; private set; } = $"http://localhost:{Ports[0]}/";
     // Chrome Web Store page for the extension; Settings > Browser extension opens it. Paste the item's URL here once it's listed.
     public const string StoreUrl = "";
     public bool IsListening => _httpListener != null && _httpListener.IsListening;
@@ -88,22 +91,27 @@ public class ChromeWebEx : MonoBehaviour
     private void StartListening()
     {
         ListenError = "";
-        _httpListener = new HttpListener();
-        _httpListener.Prefixes.Add(Address);
-
-        try
+        foreach (int port in Ports)
         {
-            _httpListener.Start();
+            Address = $"http://localhost:{port}/";
+            _httpListener = new HttpListener();
+            _httpListener.Prefixes.Add(Address);
+            try
+            {
+                _httpListener.Start();
+                ListenError = "";
+                break;
+            }
+            catch (Exception ex) when (ex is HttpListenerException || ex is System.Net.Sockets.SocketException) // Mono throws SocketException when the port is taken
+            {
+                // Port in use or not permitted: try the next one, and run without the extension if none is free.
+                Debug.LogWarning($"Chrome extension listener: {Address} unavailable: {ex.Message}");
+                ListenError = $"Ports {string.Join(", ", Ports)} are all in use by other apps. {ex.Message}";
+                _httpListener = null;
+            }
         }
-        catch (Exception ex) when (ex is HttpListenerException || ex is System.Net.Sockets.SocketException) // Mono throws SocketException when the port is taken
-        {
-            // Port in use or not permitted: run without the extension instead of breaking Start.
-            Debug.LogWarning($"Chrome extension listener disabled: {ex.Message}");
-            ListenError = ex.Message;
-            _httpListener = null;
-            return;
-        }
-        Debug.Log("HTTP Server started on http://localhost:8080/");
+        if (_httpListener == null) return;
+        Debug.Log($"HTTP Server started on {Address}");
         // Start the listener thread
         HttpListener listener = _httpListener; // the field can be swapped by Restart while this thread runs
         _listenerThread = new Thread(() => HandleRequests(listener)) { IsBackground = true };
@@ -309,7 +317,7 @@ public class ChromeWebEx : MonoBehaviour
         return body.Length > 0 && body.Length <= 32 ? new Command { action = body.ToLowerInvariant() } : null;
     }
 
-    // OnDestroy also covers scene reloads (loading a save), which would otherwise leave port 8080 held
+    // OnDestroy also covers scene reloads (loading a save), which would otherwise leave the port held
     void OnDestroy() => StopListening();
 
     private void StopListening()

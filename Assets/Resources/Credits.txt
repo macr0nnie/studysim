@@ -45,5 +45,5 @@ Unity, the Universal Render Pipeline and TextMesh Pro.
 
 <b>Privacy</b>
 Study Sim has no accounts, ads or analytics. Saves and settings stay on this PC.
-The browser extension only talks to the game on this PC (localhost:8080) and tells it the name of the site you're on, so it can spot distracting and study sites.
+The browser extension only talks to the game on this PC (localhost) and tells it the name of the site you're on, so it can spot distracting and study sites.
 The Spotify card reads the Spotify window's title on this PC. Album covers are off by default; turning them on sends the song and artist to Apple's iTunes Search.

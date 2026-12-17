@@ -15,5 +15,8 @@ public class OwnPackImport : AssetPostprocessor
         importer.importAnimation = false;
         importer.animationType = ModelImporterAnimationType.None;
         importer.addCollider = false;          // the store setup adds the collider RoomManager needs
+        importer.isReadable = true;            // CharacterBehaviour reads seat heights from the mesh
     }
+
+    public override uint GetVersion() => 2;    // bumped: re-imports the packs with Read/Write on
 }

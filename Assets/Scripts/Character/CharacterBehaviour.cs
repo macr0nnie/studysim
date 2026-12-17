@@ -173,20 +173,49 @@ public class CharacterBehaviour : MonoBehaviour
         float s = transform.localScale.y;
         Vector3 fwd = rot * Vector3.forward;
         float depth = Mathf.Abs(fwd.x) * b.extents.x + Mathf.Abs(fwd.z) * b.extents.z; // half the chair, front to back
-        // A chair pushed in under the desk: slide her back so her knees and chest stay out of it (at most a third of the chair).
-        Vector3 across = Vector3.Cross(Vector3.up, fwd);
-        float gap = float.MaxValue, far = float.MinValue, left = float.MaxValue, right = float.MinValue;
-        foreach (Vector3 corner in Corners(desk.Value))
-        {
-            float along = Vector3.Dot(corner - pos, fwd), side = Vector3.Dot(corner - pos, across);
-            gap = Mathf.Min(gap, along); far = Mathf.Max(far, along); left = Mathf.Min(left, side); right = Mathf.Max(right, side);
-        }
-        if (far > 0f && left < 0f && right > 0f && gap < DeskGap * s) // only a desk in front of her
-            pos -= fwd * Mathf.Min(DeskGap * s - gap, depth * 0.66f);
+        // A chair still too close to the desk (Assign pulls it out when it can): slide her back, at most a third of the chair.
+        pos -= fwd * Mathf.Min(DeskShort(pos, fwd, desk.Value, s), depth * 0.66f);
         // Hips on the cushion: lift or drop her to the seat's real height (read from the mesh), feet never through the floor.
         if (SeatTop(chair, pos + fwd * depth * 0.2f) is float top) pos.y = Mathf.Max(top - SeatHeight * s, b.min.y - FeetSlack * s);
         pos += fwd * (SeatToFeet * s); // StudyGirl's seated clips put the seat behind her feet pivot
         return true;
+    }
+
+    // How much closer to the desk than DeskGap a seat centre is; 0 when it is far enough or the desk isn't in front.
+    private static float DeskShort(Vector3 seat, Vector3 fwd, Bounds desk, float s)
+    {
+        Vector3 across = Vector3.Cross(Vector3.up, fwd);
+        float gap = float.MaxValue, far = float.MinValue, left = float.MaxValue, right = float.MinValue;
+        foreach (Vector3 corner in Corners(desk))
+        {
+            float along = Vector3.Dot(corner - seat, fwd), side = Vector3.Dot(corner - seat, across);
+            gap = Mathf.Min(gap, along); far = Mathf.Max(far, along); left = Mathf.Min(left, side); right = Mathf.Max(right, side);
+        }
+        return far > 0f && left < 0f && right > 0f ? Mathf.Max(0f, DeskGap * s - gap) : 0f;
+    }
+
+    // Before sitting: a placed chair shoved in under the desk is pulled back out, if the room has space for it there.
+    private bool PullOut(GameObject chair, Quaternion rot)
+    {
+        if (Distraction.Busy || room.IsDragging || !ContainsPiece(chair)) return false;
+        Bounds b = BoundsOf(chair);
+        if (!(NearestDesk(b.center) is Bounds desk)) return false;
+        Vector3 fwd = rot * Vector3.forward;
+        float need = DeskShort(new Vector3(b.center.x, b.min.y, b.center.z), fwd, desk, transform.localScale.y);
+        if (need <= 0.001f) return false;
+        Vector3 was = chair.transform.position;
+        chair.transform.position = was - fwd * need;
+        Physics.SyncTransforms();
+        if (room.Fits(chair)) return true;
+        chair.transform.position = was;
+        Physics.SyncTransforms();
+        return false;
+    }
+
+    private bool ContainsPiece(GameObject g)
+    {
+        foreach (GameObject p in room.PlacedPieces) if (p == g) return true;
+        return false;
     }
 
     private static IEnumerable<Vector3> Corners(Bounds b)
@@ -341,10 +370,10 @@ public class CharacterBehaviour : MonoBehaviour
         Assign(best, wantLie, pos, rot);
     }
 
-    // From the Blender clips (anim_v007): seat centre 0.24 m behind the feet pivot at scale 1, seat 0.40 m up (the chair
-    // proxy), feet dangling about 0.08 m, desk edge 0.18 m ahead of the seat centre (DeskGap is the least that stays clear).
-    // Desk fit tuned on the PC: a 0.87 m desk needs scale 1.12.
-    private const float SeatToFeet = 0.24f, SeatHeight = 0.40f, FeetSlack = 0.06f, DeskGap = 0.16f, ScalePerDeskMetre = 1.12f / 0.87f;
+    // From the Blender clips (anim_v007): seat centre 0.24 m behind the feet pivot at scale 1, feet dangling about 0.08 m.
+    // SeatHeight and DeskGap measured in play (laptop test, 2026-12-17: no sink, no hands in the desk). Desk fit tuned on
+    // the PC: a 0.87 m desk needs scale 1.12.
+    private const float SeatToFeet = 0.24f, SeatHeight = 0.34f, FeetSlack = 0.06f, DeskGap = 0.34f, ScalePerDeskMetre = 1.12f / 0.87f;
     private bool fitted;
 
     private void Assign(GameObject piece, bool lie, Vector3 pos, Quaternion rot)
@@ -358,6 +387,7 @@ public class CharacterBehaviour : MonoBehaviour
             standingHeight *= k;
             SitSpot(piece.transform, out pos, out rot, out _); // SitSpot used the old scale
         }
+        if (!lie && usedPiece != piece && PullOut(piece, rot)) SitSpot(piece.transform, out pos, out rot, out _);
         if (usedPiece == null || lie != lying)
         {
             animator.SetFloat(SpeedParam, 0f);
@@ -395,33 +425,31 @@ public class CharacterBehaviour : MonoBehaviour
         animator.SetBool(SeatedParam, false);
         animator.SetFloat(SpeedParam, 1f); // StandUp, then Walk once it ends
 
-        float step = standingHeight * 0.35f;
-        Vector3 face = rot * Vector3.forward;
-        Vector3 side = Vector3.Cross(Vector3.up, face);
-        Vector3 ground = new Vector3(pos.x, BoundsOf(chair).min.y, pos.z); // pos may be lifted onto a high seat; she walks on the floor
-        Vector3[] candidates = { ground + face * step, ground + side * step, ground - side * step, ground - face * step };
-        System.Array.Sort(candidates, 1, 2, Comparer<Vector3>.Create((a, b) => (a - start).sqrMagnitude.CompareTo((b - start).sqrMagnitude))); // the nearer side first
         var ignore = new HashSet<GameObject> { chair, oldPiece };
-        Vector3 stand = candidates[0];
-        foreach (Vector3 c in candidates) if (!Blocked(c, ignore)) { stand = c; break; }
+        // Get on beside the new chair (its side, else its front, its back last) so she never walks through its backrest.
+        Vector3 stand = Beside(BoundsOf(chair), rot * Vector3.forward, start, ignore);
 
         path.Clear();
         Vector3 from = start;
-        // Out of a seat first: step out sideways, past the chair's side, so she doesn't walk through its backrest or the desk.
-        if (wasSeated)
-        {
-            Bounds seat = BoundsOf(oldPiece);
-            Vector3 right = transform.right;
-            float reach = Mathf.Abs(right.x) * seat.extents.x + Mathf.Abs(right.z) * seat.extents.z + standingHeight * 0.15f;
-            Vector3 mid = new Vector3(seat.center.x, seat.min.y, seat.center.z);
-            Vector3 l = mid - right * reach, r = mid + right * reach;
-            if ((r - stand).sqrMagnitude < (l - stand).sqrMagnitude) (l, r) = (r, l); // the side nearer where she is going first
-            from = !Blocked(l, ignore) ? l : !Blocked(r, ignore) ? r : mid - transform.forward * (seat.extents.magnitude + standingHeight * 0.15f);
-            path.Add(from);
-        }
+        // Out of a seat first: step out past the chair's side, so she doesn't walk through its backrest or the desk.
+        if (wasSeated) { from = Beside(BoundsOf(oldPiece), transform.forward, stand, ignore); path.Add(from); }
         path.AddRange(Detour(from, stand, ignore));
         path.Add(stand);
         path.Add(pos);
+    }
+
+    // A free floor spot just clear of a chair: the side nearer `near`, the other side, the front, the back.
+    private Vector3 Beside(Bounds chair, Vector3 face, Vector3 near, HashSet<GameObject> ignore)
+    {
+        Vector3 side = Vector3.Cross(Vector3.up, face), mid = new Vector3(chair.center.x, chair.min.y, chair.center.z);
+        float r = standingHeight * 0.18f;
+        float sideReach = Mathf.Abs(side.x) * chair.extents.x + Mathf.Abs(side.z) * chair.extents.z + r;
+        float frontReach = Mathf.Abs(face.x) * chair.extents.x + Mathf.Abs(face.z) * chair.extents.z + r;
+        Vector3 a = mid + side * sideReach, b = mid - side * sideReach;
+        if ((b - near).sqrMagnitude < (a - near).sqrMagnitude) (a, b) = (b, a);
+        Vector3[] spots = { a, b, mid + face * frontReach, mid - face * frontReach };
+        foreach (Vector3 spot in spots) if (!Blocked(spot, ignore)) return spot;
+        return a;
     }
 
     private Bounds Inflated(GameObject p, float r)
@@ -433,7 +461,11 @@ public class CharacterBehaviour : MonoBehaviour
 
     private bool Blocked(Vector3 point, HashSet<GameObject> ignore)
     {
-        float r = standingHeight * 0.12f, floorY = FloorBounds().max.y;
+        float r = standingHeight * 0.12f;
+        Bounds floor = FloorBounds();
+        float floorY = floor.max.y;
+        if (floor.size != Vector3.zero && (point.x < floor.min.x + r || point.x > floor.max.x - r || point.z < floor.min.z + r || point.z > floor.max.z - r))
+            return true; // off the floor: in or past a wall
         foreach (GameObject p in room.PlacedPieces)
         {
             if (p == null || !p.activeInHierarchy || ignore.Contains(p)) continue;
@@ -448,26 +480,41 @@ public class CharacterBehaviour : MonoBehaviour
     private List<Vector3> Detour(Vector3 a, Vector3 b, HashSet<GameObject> ignore)
     {
         var points = new List<Vector3>();
-        float r = standingHeight * 0.12f, floorY = FloorBounds().max.y;
+        float r = standingHeight * 0.12f, e = r * 0.25f, floorY = FloorBounds().max.y;
+        var boxes = new List<Bounds>();
+        foreach (GameObject p in room.PlacedPieces)
+        {
+            if (p == null || !p.activeInHierarchy || ignore.Contains(p)) continue;
+            Bounds o = Inflated(p, r);
+            if (o.max.y - floorY >= standingHeight * 0.15f) boxes.Add(o);
+        }
         Vector3 cur = a;
-        for (int pass = 0; pass < 4; pass++)
+        // Starting inside a piece (the chair she sat in was deleted, feet under the desk): out through its nearest side first.
+        foreach (Bounds o in boxes)
+            if (Inside(o, cur) && !Inside(o, b))
+            {
+                float l = cur.x - o.min.x, rt = o.max.x - cur.x, bk = cur.z - o.min.z, fr = o.max.z - cur.z, m = Mathf.Min(Mathf.Min(l, rt), Mathf.Min(bk, fr));
+                cur = m == l ? new Vector3(o.min.x - e, cur.y, cur.z) : m == rt ? new Vector3(o.max.x + e, cur.y, cur.z) : m == bk ? new Vector3(cur.x, cur.y, o.min.z - e) : new Vector3(cur.x, cur.y, o.max.z + e);
+                points.Add(cur);
+            }
+        for (int pass = 0; pass < 8; pass++)
         {
             Bounds hit = default; bool found = false;
-            foreach (GameObject p in room.PlacedPieces)
+            foreach (Bounds o in boxes)
             {
-                if (p == null || !p.activeInHierarchy || ignore.Contains(p)) continue;
-                Bounds o = Inflated(p, r);
-                if (o.max.y - floorY < standingHeight * 0.15f) continue;
                 if (Inside(o, cur) || Inside(o, b) || !Crosses(o, cur, b)) continue;
                 hit = o; found = true; break;
             }
             if (!found) break;
+            // Round the box by its corners (just outside it), only to a corner she can reach without cutting through it.
             Vector3 best = default; float bestLen = float.MaxValue;
-            foreach (Vector3 c in new[] { new Vector3(hit.min.x, cur.y, hit.min.z), new Vector3(hit.min.x, cur.y, hit.max.z), new Vector3(hit.max.x, cur.y, hit.min.z), new Vector3(hit.max.x, cur.y, hit.max.z) })
+            foreach (Vector3 c in new[] { new Vector3(hit.min.x - e, cur.y, hit.min.z - e), new Vector3(hit.min.x - e, cur.y, hit.max.z + e), new Vector3(hit.max.x + e, cur.y, hit.min.z - e), new Vector3(hit.max.x + e, cur.y, hit.max.z + e) })
             {
+                if ((c - cur).sqrMagnitude < e * e || Crosses(hit, cur, c)) continue;
                 float len = (c - cur).magnitude + (b - c).magnitude;
                 if (len < bestLen) { bestLen = len; best = c; }
             }
+            if (bestLen == float.MaxValue) break;
             points.Add(best);
             cur = best;
         }

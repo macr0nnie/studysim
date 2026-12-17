@@ -20,7 +20,8 @@ public class CharacterOutfit : MonoBehaviour
         new Slot { name = "Shoes", parts = new[] { "Shoes_01", "Shoes_02", "Shoes_03" }, labels = new[] { "Fuzzy socks", "Slippers", "Sneakers" } },
         new Slot { name = "Glasses", parts = new[] { "Glasses_01", "Glasses_02", null }, labels = new[] { "Round", "Square", "None" } },
         new Slot { name = "Headphones", parts = new[] { "Phones_01", "Phones_02", null }, labels = new[] { "Round the neck", "On the head", "None" } },
-        new Slot { name = "Extra", parts = new[] { "Acc_02", "Acc_01", "Acc_03", null }, labels = new[] { "Pencil", "Scrunchie", "Hair clip", "None" } },
+        // shortcut: Acc_01 (wrist scrunchie) is left out, its skin weights put it ~0.9 m behind her; add it back once re-exported.
+        new Slot { name = "Extra", parts = new[] { "Acc_02", "Acc_03", null }, labels = new[] { "Pencil in bun", "Hair clip", "None" } },
     };
 
     // Body regions a part covers, hidden under it so the skin never pokes through (the Blender "hides" prop).
@@ -70,9 +71,10 @@ public class CharacterOutfit : MonoBehaviour
     {
         var worn = new HashSet<string>();
         for (int i = 0; i < Slots.Length; i++) if (Slots[i].parts[choices[i]] is string part) worn.Add(part);
+        if (!worn.Contains("Hair_01")) worn.Remove("Acc_02"); // the pencil sits in the messy bun; with other hair it floats
         var hidden = new HashSet<string>();
         foreach (string p in worn) if (Hides.TryGetValue(p, out string[] regions)) hidden.UnionWith(regions);
-        var parts = new HashSet<string>();
+        var parts = new HashSet<string> { "Acc_01" }; // out of the picker for now, but still hidden
         foreach (Slot s in Slots) foreach (string p in s.parts) if (p != null) parts.Add(p);
         foreach (SkinnedMeshRenderer r in character.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {

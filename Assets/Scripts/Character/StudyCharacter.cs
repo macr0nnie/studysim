@@ -67,6 +67,7 @@ public class StudyCharacter : MonoBehaviour
             }
         }
 
+        if (GetComponent<CharacterOutfit>() == null) gameObject.AddComponent<CharacterOutfit>(); // before CharacterBehaviour measures her
         if (GetComponent<CharacterBehaviour>() == null) gameObject.AddComponent<CharacterBehaviour>();
 
         animator.speed = studyAnimationSpeed;

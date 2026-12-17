@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Globalization;
 using UnityEngine.Events;
 using UnityEngine.UI;
 /// <summary>
@@ -38,6 +39,7 @@ public class TimerManager : MonoBehaviour
     public Button minusButton;
 
     private const string LengthKey = "StudySessionSeconds", BreakKey = "BreakSessionSeconds";
+    private const string EndsKey = "TimerEndsAt", BreakPhaseKey = "TimerOnBreak"; // a running countdown, so a reload or closed tab doesn't lose it
 
     private void Start()
     {
@@ -49,7 +51,7 @@ public class TimerManager : MonoBehaviour
         breakDuration = PlayerPrefs.GetFloat(BreakKey, breakDuration);
         if (studyDuration < 300f) studyDuration = 1500f;
         if (breakDuration < 60f) breakDuration = 300f;
-        ResetTimer();
+        Resume();
         if (plusButton) plusButton.onClick.AddListener(AddFiveMinutes);
         if (minusButton) minusButton.onClick.AddListener(RemoveFiveMinutes);
     }
@@ -74,6 +76,7 @@ public class TimerManager : MonoBehaviour
         if (isTimerRunning) return;
         endsAt = Now + currentTime;
         isTimerRunning = true;
+        Remember();
         LocalNotify.Ask(); // iOS asks once; later calls do nothing
     }
 
@@ -90,13 +93,41 @@ public class TimerManager : MonoBehaviour
         // Strict focus: a study session can't be paused, only given up (no rewards).
         if (GameSettings.StrictFocus && isStudySession && isTimerRunning) { ResetTimer(); return; }
         isTimerRunning = false;
+        Remember();
     }
     public void ResetTimer()
     {
         currentTime = isStudySession ? studyDuration : breakDuration;
         if (isStudySession) distracted = false;
         isTimerRunning = false;
+        Remember();
         OnTimerTick?.Invoke(currentTime);
+    }
+
+    // Picks a running countdown back up after a reload, by the wall clock. One that ran out while the game was
+    // closed starts over at focus, unpaid: nobody saw it finish.
+    private void Resume()
+    {
+        bool onBreak = PlayerPrefs.GetInt(BreakPhaseKey, 0) == 1;
+        bool saved = double.TryParse(PlayerPrefs.GetString(EndsKey, ""), NumberStyles.Float, CultureInfo.InvariantCulture, out double ends);
+        isStudySession = !(saved && onBreak);
+        ResetTimer(); // also clears the saved countdown; it's written again below if it's still going
+        if (!saved || ends <= Now || ends - Now > currentTime + 1)
+        {
+            if (!isStudySession) { isStudySession = true; ResetTimer(); }
+            return;
+        }
+        endsAt = ends;
+        currentTime = (float)(ends - Now);
+        isTimerRunning = true;
+        Remember();
+    }
+
+    private void Remember()
+    {
+        PlayerPrefs.SetInt(BreakPhaseKey, isStudySession ? 0 : 1);
+        PlayerPrefs.SetString(EndsKey, isTimerRunning ? endsAt.ToString("R", CultureInfo.InvariantCulture) : "");
+        PlayerPrefs.Save();
     }
     private void CompleteTimer()
     {

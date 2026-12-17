@@ -78,7 +78,9 @@ public class MenuUI : MonoBehaviour
     {
         Text("Title", "Choose a save", HeadingSize + 7, TextColor, 52, true);
         for (int slot = 1; slot < SaveSystem.SlotCount; slot++) SlotRow(slot);
-        SlotRow(0);
+        // Slot 0 is only written when the room scene is played straight from the Editor; in a build it stayed "Empty"
+        // while the game said "Autosaved" (into the picked slot), which read as lost progress.
+        if (Application.isEditor) SlotRow(0);
         Gap(6);
         Big("Back", "Back", TabColor, 48).onClick.AddListener(() => Go(SaveSystem.MenuScene));
     }

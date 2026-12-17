@@ -17,6 +17,7 @@ public class CharacterBehaviour : MonoBehaviour
     private RoomManager room;
     private TimerManager timer;
     private Animator animator;
+    private static readonly int SeatedParam = Animator.StringToHash("Seated"), SpeedParam = Animator.StringToHash("Speed"); // StudyGirl.controller
     private Renderer[] renderers;
     private Canvas overlay;
     private RectTransform head, bubble, tail;
@@ -169,6 +170,7 @@ public class CharacterBehaviour : MonoBehaviour
         Vector3 face = Vector3.ProjectOnPlane(chairRot * localFront, Vector3.up);
         if (face.sqrMagnitude < 0.0001f) face = toDesk.sqrMagnitude > 0f ? toDesk : Vector3.back;
         rot = Quaternion.AngleAxis(item != null ? item.sit.yaw : 0f, Vector3.up) * Quaternion.LookRotation(face.normalized); // sit.yaw tunes a chair whose front is off
+        pos += rot * Vector3.forward * (SeatToFeet * transform.localScale.y); // StudyGirl's seated clips put the seat behind her feet pivot
         return true;
     }
 
@@ -285,12 +287,27 @@ public class CharacterBehaviour : MonoBehaviour
         Assign(best, wantLie, pos, rot);
     }
 
+    // From the Blender clips (anim_v007): seat centre 0.24 m behind the feet pivot at scale 1. Desk fit tuned on the PC:
+    // a 0.87 m desk needs scale 1.12 for her hips to land on the cushion.
+    private const float SeatToFeet = 0.24f, ScalePerDeskMetre = 1.12f / 0.87f;
+    private bool fitted;
+
     private void Assign(GameObject piece, bool lie, Vector3 pos, Quaternion rot)
     {
+        // Sized to the first desk she meets; the spawn size is only a guess made before the saved furniture loaded.
+        if (!fitted && !lie && NearestDesk(pos) is Bounds desk)
+        {
+            fitted = true;
+            float k = desk.size.y * ScalePerDeskMetre / transform.localScale.y;
+            transform.localScale *= k;
+            standingHeight *= k;
+            pos += rot * Vector3.forward * (SeatToFeet * (k - 1f) * transform.localScale.y / k); // SitSpot used the old scale
+        }
         if (usedPiece == null || lie != lying)
         {
-            if (lie) { animator.SetBool("IsStudying", false); animator.speed = 0f; } // no lying clip yet: freeze the pose
-            else { animator.speed = 1f; animator.SetBool("IsStudying", true); }
+            animator.SetFloat(SpeedParam, 0f);
+            animator.SetBool(SeatedParam, !lie);
+            if (lie) animator.Play("Idle", 0, 0f); // no lying clip yet: the standing idle, laid flat (skips the StandUp clip)
         }
         usedPiece = piece;
         lying = lie;
@@ -320,8 +337,8 @@ public class CharacterBehaviour : MonoBehaviour
         usedPiece = null; lying = false;
         walking = true; walkChair = chair; sitPos = pos; sitRot = rot; walkTime = 0f;
         transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-        animator.SetBool("IsStudying", false);
-        animator.speed = 0f; // shortcut: the controller has no walk clip, so the pose just glides; add one and set a Walk bool here
+        animator.SetBool(SeatedParam, false);
+        animator.SetFloat(SpeedParam, 1f); // StandUp, then Walk once it ends
 
         float step = standingHeight * 0.35f;
         Vector3 face = rot * Vector3.forward;
@@ -458,7 +475,7 @@ public class CharacterBehaviour : MonoBehaviour
     {
         lying = false;
         transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-        if (animator != null) { animator.speed = 1f; animator.SetBool("IsStudying", true); }
+        if (animator != null) { animator.SetBool(SeatedParam, false); animator.SetFloat(SpeedParam, 0f); }
     }
 
     // Debug: cyan = where the character would sit in each chair, magenta = where it would lie, with a line for facing.

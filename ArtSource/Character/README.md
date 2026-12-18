@@ -6,7 +6,7 @@ Editable Blender masters for the player character. Unity never reads this folder
 | File | What it is |
 |---|---|
 | `StudyGirl_anim.blend` | **The one the game is exported from.** Rig + body + clothes + every animation clip (one Action per clip, faces in `<Clip>_Face`). |
-| `StudyGirl_parts.blend` | Swap parts library: hair, tops, bottoms, shoes, glasses. Source for the rig file. |
+| `StudyGirl_parts.blend` | Swap parts library: hair, tops, shoes and other outfit pieces. Source for the rig file. |
 | `StudyGirl_rig.blend` | Rigged, weighted model with no clips. Source for the anim file. |
 | `export_character.py` | Writes the game FBX from `StudyGirl_anim.blend`. |
 
@@ -31,4 +31,4 @@ prefab, controller and Humanoid avatar stay linked. Switch to Unity and it re-im
 Set `SKIP=ClipA,ClipB` in the environment to leave clips out of the export.
 
 Keep: rig object named `StudyGirl`, head mesh `Body_Head`, metres, character scale 1.8.
-New clip names must match the states in `StudyGirl.controller` (or add them there).
+New clips also need a state in `StudyGirl.controller` before the game plays them.

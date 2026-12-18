@@ -181,7 +181,8 @@ public class CharacterBehaviour : MonoBehaviour
         // Hips on the cushion: lift or drop her to the seat's real height (read from the mesh), feet never through the floor.
         // Probed at the chair's own seat, before any slide-back, so a chair under the desk can't make her read the backrest.
         if (SeatTop(chair, pos + fwd * depth * 0.2f) is float top) pos.y = Mathf.Max(top - SeatHeight * s, b.min.y - FeetSlack * s);
-        // A low seat for its desk: up just enough that her hands rest on the desk top instead of in it.
+        // A low seat for its desk: up just enough that her hands rest on the desk top instead of in it. HandClear is from the
+        // hand bone; the mitten hangs ~5.6 cm under it, so a very low seat still trades a little clip for a little hover.
         // The desk top is read just inside its front edge, where her hands go (its bounds can include shelves on top).
         if (handLift > 0f && SeatTop(deskPiece.transform, pos + fwd * (DeskEdge(pos, fwd, desk.Value) + 0.05f * s)) is float deskTop)
             pos.y = Mathf.Max(pos.y, deskTop + HandClear * s - handLift * s);
@@ -391,7 +392,7 @@ public class CharacterBehaviour : MonoBehaviour
     // From the Blender clips (anim_v007): seat centre 0.24 m behind the feet pivot at scale 1, feet dangling about 0.08 m.
     // SeatHeight and DeskGap measured in play (laptop test, 2026-12-17: no sink, no hands in the desk). Desk fit tuned on
     // the PC: a 0.87 m desk needs scale 1.12.
-    private const float SeatToFeet = 0.24f, SeatHeight = 0.34f, FeetSlack = 0.06f, DeskGap = 0.34f, HandClear = 0.01f, ScalePerDeskMetre = 1.12f / 0.87f;
+    private const float SeatToFeet = 0.24f, SeatHeight = 0.34f, FeetSlack = 0.06f, DeskGap = 0.34f, HandClear = 0.07f, ScalePerDeskMetre = 1.12f / 0.87f;
     private bool fitted;
 
     // How high her hands rest above her feet pivot in the Studying loop, per unit of scale; 0 until she has sat once.

@@ -31,8 +31,8 @@ public class SettingsUI : MonoBehaviour
     private Image statusDot;
     private TMP_Text statusText, testResult;
 
-    private static readonly string[] PageNames = { "Sound", "Display", "Notifications", "Controls", "Browser extension", "Credits" };
-    private const int ExtensionPage = 4;
+    private static readonly string[] PageNames = { "Sound", "Display", "Character", "Notifications", "Controls", "Browser extension", "Credits" };
+    private const int ExtensionPage = 5;
 
     // Controls page
     private TMP_Text[] keyLabels;
@@ -261,10 +261,11 @@ public class SettingsUI : MonoBehaviour
         }
         BuildSound(lists[0]);
         BuildDisplay(lists[1]);
-        BuildNotifications(lists[2]);
-        BuildControls(lists[3]);
+        BuildCharacter(lists[2]);
+        BuildNotifications(lists[3]);
+        BuildControls(lists[4]);
         BuildExtension(lists[ExtensionPage]);
-        BuildCredits(lists[5]);
+        BuildCredits(lists[6]);
 
         ShowPage(0);
         window.SetActive(false);
@@ -396,6 +397,33 @@ public class SettingsUI : MonoBehaviour
             ShowKey();
         }
         AddSlider(page, "Mini mode opacity", 20, 100, MiniMode.Opacity * 100, v => $"{v:0}%", v => MiniMode.Opacity = v / 100f, out _);
+    }
+
+    // One row per outfit slot; the arrows step through its options and the character changes straight away.
+    private static void BuildCharacter(Transform page)
+    {
+        Heading(page, "Character");
+        Note(page, "Pick what your study buddy wears. Each save keeps its own outfit.");
+        for (int i = 0; i < CharacterOutfit.Slots.Length; i++)
+        {
+            int slot = i;
+            CharacterOutfit.Slot s = CharacterOutfit.Slots[slot];
+            GameObject row = Row(s.name, page, 48, 10, false);
+            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            TMP_Text title = MakeText("Label", row.transform, s.name, BodySize, TextColor, TextAlignmentOptions.Left);
+            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Button prev = SmallButton(row.transform, "<", CardColor, 44);
+            TMP_Text choice = MakeText("Choice", row.transform, "", BodySize, TextColor, TextAlignmentOptions.Center);
+            var choiceSize = choice.gameObject.AddComponent<LayoutElement>();
+            choiceSize.preferredWidth = 190;
+            choiceSize.flexibleWidth = 0;
+            Button next = SmallButton(row.transform, ">", CardColor, 44);
+            prev.GetComponent<LayoutElement>().preferredHeight = next.GetComponent<LayoutElement>().preferredHeight = 36;
+            void Show() => choice.text = s.labels[CharacterOutfit.Choices[slot]];
+            prev.onClick.AddListener(() => { CharacterOutfit.Pick(slot, CharacterOutfit.Choices[slot] - 1); Show(); });
+            next.onClick.AddListener(() => { CharacterOutfit.Pick(slot, CharacterOutfit.Choices[slot] + 1); Show(); });
+            Show();
+        }
     }
 
     private void BuildNotifications(Transform page)

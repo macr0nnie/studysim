@@ -280,8 +280,9 @@ public static class FurnitureStoreTools
     // First guess at store details for a new item; the Inspector is where they get polished.
     static void Describe(FurnitureItem item, string assetName, string sourcePath)
     {
-        string name = PrettyName(assetName);
-        string folders = Path.GetDirectoryName(sourcePath).Replace('\\', '/');
+        // BED_ is the Cozy Bedroom pack's prefix, not a kind: without this its desks and chairs are all guessed as beds.
+        string name = PrettyName(assetName.StartsWith("BED_") ? assetName.Substring(4) : assetName);
+        string folders = Path.GetDirectoryName(sourcePath).Replace('\\', '/').Replace("BED_", "");
         string lowerName = name.ToLowerInvariant(), lowerFolders = folders.ToLowerInvariant();
         var match = CategoryWords.FirstOrDefault(c => lowerName.Contains(c.word));
         if (match.word == null) match = CategoryWords.FirstOrDefault(c => lowerFolders.Contains(c.word));

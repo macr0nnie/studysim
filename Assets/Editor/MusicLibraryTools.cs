@@ -15,20 +15,20 @@ public static class MusicLibraryTools
     // file name contains -> title, artist, cover photo number
     static readonly (string key, string title, string artist, int cover)[] Tracks =
     {
-        ("emotional-piano", "Emotional Piano", "", 50), ("cozy-piano", "Cozy Piano", "", 45), ("evening-glow", "Evening Glow", "", 46),
-        ("soft-background-piano", "Soft Background Piano", "", 51), ("pure-love", "Pure Love", "", 38),
-        ("good-night-lofi", "Good Night", "", 42), ("whispering-vinyl", "Whispering Vinyl", "", 47), ("iced coffee", "Iced Coffee", "moonboy", 41),
-        ("dramatic-orchestral", "Mystery of Tension", "", 42), ("hope-overture", "Hope Overture", "", 43), ("yagi-wrath", "Yagi Wrath", "", 39), ("spellcraft", "Spellcraft", "", 37),
-        ("once-in-paris", "Once in Paris", "", 37), ("summer-walk", "Summer Walk", "", 44),
+        ("emotional-piano", "Emotional Piano", "_Music_for_Creators_", 50), ("whispering-vinyl", "Whispering Vinyl", "RibhavAgrawal", 47), ("once-in-paris", "Once in Paris", "Pumpupthemind", 37),
+        ("city-in-the-rearview", "City In The Rearview", "HoliznaCC0", 45), ("families", "Families", "HoliznaCC0", 46), ("opinions", "Opinions", "HoliznaCC0", 51),
+        ("old-age", "Old Age", "HoliznaCC0", 42), ("dream-pop", "Dream Pop", "HoliznaCC0", 43), ("autumn", "Autumn", "HoliznaCC0", 41),
+        ("blue-skies", "Blue Skies", "HoliznaCC0", 40), ("letting-go-of-the-past", "Letting Go Of The Past", "HoliznaCC0", 44), ("clouds", "Clouds", "HoliznaCC0", 37),
+        ("puppy-love", "Puppy Love", "HoliznaCC0", 47), ("tad-cue", "Cue", "TAD", 50), ("tad-bartender", "Bartender", "TAD", 39),
     };
 
     // title, price, unlock level, cover photo number, track titles
     static readonly (string title, int price, int level, int cover, string[] songs)[] Lists =
     {
-        ("Calm Piano", 0, 0, 46, new[] { "Emotional Piano", "Cozy Piano", "Evening Glow", "Soft Background Piano", "Pure Love" }),
-        ("Lofi Cafe", 200, 2, 40, new[] { "Good Night", "Whispering Vinyl", "Iced Coffee" }),
-        ("Daydream", 300, 4, 44, new[] { "Once in Paris", "Summer Walk" }),
-        ("Cinematic", 500, 6, 39, new[] { "Mystery of Tension", "Hope Overture", "Yagi Wrath", "Spellcraft" }),
+        ("Quiet Focus", 0, 0, 46, new[] { "Emotional Piano", "City In The Rearview", "Families", "Opinions", "Cue" }),
+        ("Lofi Cafe", 200, 2, 40, new[] { "Whispering Vinyl", "Blue Skies", "Autumn", "Puppy Love" }),
+        ("Daydream", 300, 4, 44, new[] { "Once in Paris", "Clouds", "Letting Go Of The Past" }),
+        ("Late Night", 500, 6, 39, new[] { "Dream Pop", "Old Age", "Bartender" }),
     };
 
     [MenuItem("Study Sim/Build Music Library")]

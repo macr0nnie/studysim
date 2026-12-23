@@ -13,50 +13,54 @@ MonoBehaviour:
   m_Name: PlaylistLibrary
   m_EditorClassIdentifier: 
   playlists:
-  - title: Calm Piano
+  - title: Quiet Focus
     coverArt: {fileID: 21300000, guid: e05849db482326149bb5765593c1cf7c, type: 3}
     price: 0
     unlockLevel: 0
     isUnlocked: 0
     songs:
     - title: Emotional Piano
-      artist: 
+      artist: _Music_for_Creators_
       audioClip: {fileID: 8300000, guid: 537c58f9572b4174eaf18c765e17f243, type: 3}
       coverArt: {fileID: 21300000, guid: ae2576dd9a9e493479cbe88d6760520d, type: 3}
-    - title: Cozy Piano
-      artist: 
-      audioClip: {fileID: 8300000, guid: 0f10a130dd3b63740b452cb6bed15d15, type: 3}
+    - title: City In The Rearview
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 666de363bb0f0a815c21af7db704dee2, type: 3}
       coverArt: {fileID: 21300000, guid: d8668a107123d4245bfd629007e0de7a, type: 3}
-    - title: Evening Glow
-      artist: 
-      audioClip: {fileID: 8300000, guid: 7d4620f2c94d3384691f4503eb349e1a, type: 3}
+    - title: Families
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 96014ba7696fe4153ae3f471638f85ee, type: 3}
       coverArt: {fileID: 21300000, guid: e05849db482326149bb5765593c1cf7c, type: 3}
-    - title: Soft Background Piano
-      artist: 
-      audioClip: {fileID: 8300000, guid: 435a1c708aec01046a2eb5343d89411d, type: 3}
+    - title: Opinions
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 9a8c946f578e0f2a18d23f498d4ef3c5, type: 3}
       coverArt: {fileID: 21300000, guid: 2cf904ae7bb3ce14493655d46892bdf3, type: 3}
-    - title: Pure Love
-      artist: 
-      audioClip: {fileID: 8300000, guid: d757b332022bf4841a615315accb4174, type: 3}
-      coverArt: {fileID: 21300000, guid: e05849db482326149bb5765593c1cf7c, type: 3}
+    - title: Cue
+      artist: TAD
+      audioClip: {fileID: 8300000, guid: dfeaabe7589ec7c12b5e499d11c47e45, type: 3}
+      coverArt: {fileID: 21300000, guid: ae2576dd9a9e493479cbe88d6760520d, type: 3}
   - title: Lofi Cafe
     coverArt: {fileID: 21300000, guid: b47100d0ea09b974c9aa9248cda3f838, type: 3}
     price: 200
     unlockLevel: 2
     isUnlocked: 0
     songs:
-    - title: Good Night
-      artist: 
-      audioClip: {fileID: 8300000, guid: 79179ffacf7e83045bf93c2da6630f10, type: 3}
-      coverArt: {fileID: 21300000, guid: 2a4db565a81c4ff43a350eafe9a61cbb, type: 3}
     - title: Whispering Vinyl
-      artist: 
+      artist: RibhavAgrawal
       audioClip: {fileID: 8300000, guid: 7860673bc11bc0d4e870c1bac1f48dc9, type: 3}
       coverArt: {fileID: 21300000, guid: e0904258b4eab27428ce4e350e4db518, type: 3}
-    - title: Iced Coffee
-      artist: moonboy
-      audioClip: {fileID: 8300000, guid: 31bc2940b9f402b4baae96e4fb97ad37, type: 3}
-      coverArt: {fileID: 21300000, guid: 2fde7768c968ee34ab34c0a841dc300d, type: 3}
+    - title: Blue Skies
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: c8c4eb863dcf96fb093ed3628a1d2d9f, type: 3}
+      coverArt: {fileID: 21300000, guid: 248e06d3e98748046b1186e6eb4f485b, type: 3}
+    - title: Autumn
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 8862e7517d7584f5675f18e9f7538bf7, type: 3}
+      coverArt: {fileID: 21300000, guid: a55fc059657c5d54b9f80d97a8290de9, type: 3}
+    - title: Puppy Love
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: ac0c61cd8aa8c4ec1396f769dde59b5e, type: 3}
+      coverArt: {fileID: 21300000, guid: e0904258b4eab27428ce4e350e4db518, type: 3}
   - title: Daydream
     coverArt: {fileID: 21300000, guid: 967be7654748fa44598661553384c41e, type: 3}
     price: 300
@@ -64,32 +68,32 @@ MonoBehaviour:
     isUnlocked: 0
     songs:
     - title: Once in Paris
-      artist: 
+      artist: Pumpupthemind
       audioClip: {fileID: 8300000, guid: 181b972c31adb434db83fe891082dfe2, type: 3}
       coverArt: {fileID: 21300000, guid: a51735b3d935b724fa77b689313f9cbf, type: 3}
-    - title: Summer Walk
-      artist: 
-      audioClip: {fileID: 8300000, guid: 10e51380fa48c8c4dabfb847610a7e0a, type: 3}
+    - title: Clouds
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 473eb8126e4fa61e5d9df1a5e9447e7d, type: 3}
+      coverArt: {fileID: 21300000, guid: 0a92a5e23263bb54aaff921a45d79e2a, type: 3}
+    - title: Letting Go Of The Past
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 81a59b44f9fa3d4d3af4e47095444c86, type: 3}
       coverArt: {fileID: 21300000, guid: 967be7654748fa44598661553384c41e, type: 3}
-  - title: Cinematic
-    coverArt: {fileID: 21300000, guid: d0908a74b528f3143bb5f6a6652a3994, type: 3}
+  - title: Late Night
+    coverArt: {fileID: 21300000, guid: b8e0ca5d17c3229478cd2ab4535d6093, type: 3}
     price: 500
     unlockLevel: 6
     isUnlocked: 0
     songs:
-    - title: Mystery of Tension
-      artist: 
-      audioClip: {fileID: 8300000, guid: 00bd63b80dc8e984c8b6b6b3bec6c208, type: 3}
-      coverArt: {fileID: 21300000, guid: 2a4db565a81c4ff43a350eafe9a61cbb, type: 3}
-    - title: Hope Overture
-      artist: 
-      audioClip: {fileID: 8300000, guid: c1b2ad712e899d4428f8ec8b0f917f3c, type: 3}
+    - title: Dream Pop
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: 791083c077b3b994cb2a8532480cc900, type: 3}
       coverArt: {fileID: 21300000, guid: 9ed00ba868431d6449cd80d3956fdd54, type: 3}
-    - title: Yagi Wrath
-      artist: 
-      audioClip: {fileID: 8300000, guid: a1a6d1c48f74b9f4f851279603094643, type: 3}
-      coverArt: {fileID: 21300000, guid: d0908a74b528f3143bb5f6a6652a3994, type: 3}
-    - title: Spellcraft
-      artist: 
-      audioClip: {fileID: 8300000, guid: 5fe3cd24c64cd7343a6962eddb1fd154, type: 3}
-      coverArt: {fileID: 21300000, guid: a51735b3d935b724fa77b689313f9cbf, type: 3}
+    - title: Old Age
+      artist: HoliznaCC0
+      audioClip: {fileID: 8300000, guid: a6b16579416b8f91eafab5f2da11287c, type: 3}
+      coverArt: {fileID: 21300000, guid: 2a4db565a81c4ff43a350eafe9a61cbb, type: 3}
+    - title: Bartender
+      artist: TAD
+      audioClip: {fileID: 8300000, guid: 06d20789df3442d50652dc68fc0c3462, type: 3}
+      coverArt: {fileID: 21300000, guid: b8e0ca5d17c3229478cd2ab4535d6093, type: 3}

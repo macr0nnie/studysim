@@ -11,21 +11,13 @@ Study character and her animations: made for lofilife.
 Unity Asset Store packs are used under the Unity Asset Store EULA.
 
 <b>Music</b>
-Source for the tracks below: Pixabay. [CHECK]
-Background Royalty Free Music: Emotional Piano
-Cozy Piano
-Dramatic Orchestral: Epic Mystery of Tension
-Evening Glow: Soft Piano Music
-Good Night: Lofi Cozy Chill Music
-Hope Overture: Uplifting Classical Loop
-Once in Paris
-Pure Love
-Soft Background Piano
-Spellcraft
-Summer Walk
-Whispering Vinyl Loops: Lofi Beats
-Yagi Wrath
-Iced Coffee by moonboy. [CHECK]
+CC0 1.0 (public domain), via OpenGameArt:
+"City In The Rearview", "Families", "Opinions", "Old Age", "Dream Pop", "Autumn", "Blue Skies", "Letting Go Of The Past", "Clouds" and "Puppy Love" by HoliznaCC0
+"Cue" and "Bartender" by TAD
+Pixabay Content License, via Pixabay:
+"Background Royalty Free Music: Emotional Piano" by _Music_for_Creators_
+"Once in Paris" by Pumpupthemind
+"Whispering Vinyl Loops: Lofi Beats" by RibhavAgrawal
 
 <b>Sound effects</b>
 Interface sounds: Casual Game Sounds by Dustyroom (dustyroom.com), CC0.

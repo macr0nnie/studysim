@@ -242,7 +242,8 @@ public class MusicPlayer : MonoBehaviour
     {
         foreach (Playlist playlist in playlistLibrary.playlists)
         {
-            playlist.isUnlocked = playerData.unlockedPlaylistTitles.Contains(playlist.title);
+            playlist.isUnlocked = playerData.unlockedPlaylistTitles.Contains(playlist.title)
+                || (playlist.title == "Late Night" && playerData.unlockedPlaylistTitles.Contains("Cinematic")); // Late Night took Cinematic's place; keep it bought
         }
     }
     

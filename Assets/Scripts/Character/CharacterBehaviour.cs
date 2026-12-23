@@ -28,7 +28,7 @@ public class CharacterBehaviour : MonoBehaviour
     private MoodIcons icons;
     private float nextSay, hideBubble, nextCheck;
     private GameObject usedPiece;
-    private bool lying, greeted;
+    private bool lying, greeted, hidden;
 
     private void Start()
     {
@@ -51,6 +51,10 @@ public class CharacterBehaviour : MonoBehaviour
         Happiness = Mathf.MoveTowards(Happiness, target, (target < Happiness ? 6f : 1.5f) * Time.deltaTime);
         Mood = Distraction.Active ? Mood.Stressed : Happiness >= 70f ? Mood.Happy : Happiness < 30f ? Mood.Sad : Mood.Content;
 
+        bool building = room != null && (room.IsEditMode || room.IsPlacing);
+        if (building != hidden) SetHidden(building);
+        if (hidden) return;
+
         if (Time.time >= nextCheck) { nextCheck = Time.time + 0.25f; UseFurniture(); }
         MeasureHands();
         // Chatter only during a running study session (plus the hello when the room opens); finished sessions get their own line.
@@ -61,10 +65,24 @@ public class CharacterBehaviour : MonoBehaviour
         else if (usedPiece != null) Hold();
     }
 
+    // Out of the room while the player builds; back in her seat (or in bed on a break) when they are done, without the walk.
+    private void SetHidden(bool hide)
+    {
+        hidden = hide;
+        foreach (Renderer r in renderers) if (r != null) r.forceRenderingOff = hide; // not SetActive: the outfit uses that
+        if (hide) return;
+        walking = seatedOnce = false;
+        usedPiece = null;
+        Release();
+        UseFurniture();
+        if (usedPiece != null && !lying) animator.Play("Studying", 0, 0f); // already sitting: skips the SitDown clip
+    }
+
     private void LateUpdate()
     {
         Camera cam = Camera.main;
         if (cam == null || icon == null) return;
+        if (hidden) { head.gameObject.SetActive(false); return; }
         Bounds b = default; bool found = false;
         foreach (Renderer r in renderers) if (r != null && r.enabled && r.gameObject.activeInHierarchy && !(r is SpriteRenderer)) { if (!found) { b = r.bounds; found = true; } else b.Encapsulate(r.bounds); }
         if (!found) return;
@@ -119,7 +137,7 @@ public class CharacterBehaviour : MonoBehaviour
         FurnitureItem item = room.ItemOf(p);
         data = item == null ? default : item.lie;
         if (data.enabled) return true;
-        if (Named(p, "bed") && !Named(p, "plane")) { data.enabled = true; return true; }
+        if (Named(p, "bed") && !Named(p, "plane") && !Named(p, "tray")) { data.enabled = true; return true; }
         return false;
     }
 
@@ -215,7 +233,7 @@ public class CharacterBehaviour : MonoBehaviour
     // Before sitting: a placed chair shoved in under the desk is pulled back out, if the room has space for it there.
     private bool PullOut(GameObject chair, Quaternion rot)
     {
-        if (Distraction.Busy || room.IsDragging || !ContainsPiece(chair)) return false;
+        if (Distraction.Busy || !ContainsPiece(chair)) return false;
         Bounds b = BoundsOf(chair);
         if (!(NearestDesk(b.center) is Bounds desk)) return false;
         Vector3 fwd = rot * Vector3.forward;
@@ -375,10 +393,9 @@ public class CharacterBehaviour : MonoBehaviour
         if (best == null) { if (usedPiece != null || walking) { usedPiece = null; walking = false; Release(); } return; }
         if (!wantLie && best != usedPiece)
         {
-            // A different chair: walk there instead of snapping (but not while a piece is being dragged).
-            if (room.IsDragging) return;
+            // A different chair: walk there instead of snapping.
             if (walking && best == walkChair) { sitPos = pos; sitRot = rot; return; }
-            // The first seat after loading is taken straight away, so the game opens with the character already at the desk.
+            // The first seat after loading or building is taken straight away, so she is already at the desk.
             if (!seatedOnce) { seatedOnce = true; Assign(best, false, pos, rot); return; }
             if (PullOut(best, rot)) SitSpot(best.transform, out pos, out rot, out _); // before the route is planned round it
             BeginWalk(best, pos, rot);
@@ -574,7 +591,6 @@ public class CharacterBehaviour : MonoBehaviour
 
     private void Walk()
     {
-        if (room != null && room.IsDragging) return; // hold still while the player drags furniture around
         if (walkChair == null || !walkChair.activeInHierarchy) { walking = false; Release(); return; } // chair gone: the next check picks another
         walkTime += Time.deltaTime;
         if (walkTime > MaxWalkSeconds) { Finish(); return; } // blocked or too slow: just sit

@@ -72,7 +72,8 @@ public static class FurnitureRole
     public static bool NameHas(GameObject piece, string word)
     {
         if (piece == null) return false;
-        foreach (string token in System.Text.RegularExpressions.Regex.Split(piece.name, @"[^A-Za-z]+|(?<=[a-z])(?=[A-Z])"))
+        string name = piece.name.StartsWith("BED_", System.StringComparison.Ordinal) ? piece.name.Substring(4) : piece.name; // the Cozy Bedroom pack's prefix: BED_Desk_01 is a desk
+        foreach (string token in System.Text.RegularExpressions.Regex.Split(name, @"[^A-Za-z]+|(?<=[a-z])(?=[A-Z])"))
             if (string.Equals(token, word, System.StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }

@@ -38,7 +38,7 @@ MonoBehaviour:
     - title: Pure Love
       artist: 
       audioClip: {fileID: 8300000, guid: d757b332022bf4841a615315accb4174, type: 3}
-      coverArt: {fileID: 21300000, guid: 0ebd493d0f278ad4ab4d5e8eb3ca8850, type: 3}
+      coverArt: {fileID: 21300000, guid: e05849db482326149bb5765593c1cf7c, type: 3}
   - title: Lofi Cafe
     coverArt: {fileID: 21300000, guid: b47100d0ea09b974c9aa9248cda3f838, type: 3}
     price: 200

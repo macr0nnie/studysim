@@ -35,6 +35,7 @@ public class FurnitureStoreUI : MonoBehaviour
     private readonly Queue<(Image image, FurnitureItem item)> pendingIcons = new Queue<(Image, FurnitureItem)>();
     private int shownCategory = -1;
     private string search = "";
+    private TMP_Text searchHint;
     private readonly List<(int category, Image image)> tabs = new List<(int, Image)>();
 
     // Tab labels, indexed by StoreCategory.
@@ -113,6 +114,8 @@ public class FurnitureStoreUI : MonoBehaviour
         foreach (Card c in cards)
             c.root.SetActive((category < 0 || (int)c.item.category == category) && Matches(c.item));
         foreach (var (tabCategory, image) in tabs) image.color = tabCategory == category ? SelectedColor : TabColor;
+        // Search only looks inside the open tab, so say which.
+        if (searchHint != null) searchHint.text = category < 0 ? $"Search {catalog.items.Count} items" : $"Search {CategoryNames[category]}";
     }
 
     // Search box: name or tag contains the text.
@@ -254,6 +257,7 @@ public class FurnitureStoreUI : MonoBehaviour
 
         TMP_InputField searchField = MakeInput(panel.transform, $"Search {catalog.items.Count} items");
         searchField.GetComponent<LayoutElement>().preferredHeight = 36;
+        searchHint = (TMP_Text)searchField.placeholder;
         searchField.onValueChanged.AddListener(text => { search = text.Trim(); ShowCategory(shownCategory); });
 
         // Scrollable grid of cards.

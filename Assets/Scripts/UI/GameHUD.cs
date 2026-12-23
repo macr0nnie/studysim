@@ -520,7 +520,7 @@ public class GameHUD : MonoBehaviour
         timerPauseLeft = Glyph(play.transform, null, new Vector2(4, 15), new Vector2(-4, 0));
         timerPauseRight = Glyph(play.transform, null, new Vector2(4, 15), new Vector2(4, 0));
 
-        Button stop = TimerButton(bar.transform, "Stop", 40, 40, TabColor, timer.ResetTimer);
+        Button stop = TimerButton(bar.transform, "Stop", 40, 40, TabColor, StopPressed);
         stop.GetComponent<Image>().sprite = Circle;
         Glyph(stop.transform, Rounded, new Vector2(13, 13), Vector2.zero);
 
@@ -535,6 +535,21 @@ public class GameHUD : MonoBehaviour
         Glyph(settings.transform, Circle, new Vector2(20, 20), Vector2.zero); // clock face
         Glyph(settings.transform, null, new Vector2(2, 7), new Vector2(0, 3)).color = PanelColor;
         Glyph(settings.transform, null, new Vector2(6, 2), new Vector2(2, 0)).color = PanelColor;
+    }
+
+    // One stray click on stop threw away a focus session in progress, so the first press only asks.
+    private float stopArmedUntil;
+    private void StopPressed()
+    {
+        bool underway = timer.IsStudySession && timer.CurrentTime < timer.StudyMinutes * 60f - 1f;
+        if (underway && Time.unscaledTime > stopArmedUntil)
+        {
+            stopArmedUntil = Time.unscaledTime + 3f;
+            ShowToast("Press stop again to end this session. It won't pay coins.");
+            return;
+        }
+        stopArmedUntil = 0f;
+        timer.ResetTimer();
     }
 
     private static Button TimerButton(Transform parent, string name, float width, float height, Color color, UnityEngine.Events.UnityAction onClick)

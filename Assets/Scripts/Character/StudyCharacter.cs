@@ -31,7 +31,7 @@ public class StudyCharacter : MonoBehaviour
         // Spawn standing mid-floor, sized to the room; CharacterBehaviour then moves it onto a chair or bed (anchored to their bounds).
         Bounds floor = default; bool any = false;
         foreach (Renderer r in FindAnyObjectByType<RoomManager>().FloorRenderers) if (r != null) { if (!any) { floor = r.bounds; any = true; } else floor.Encapsulate(r.bounds); }
-        if (!any) { Debug.LogWarning("No floor in this room; not placing the character"); return; }
+        if (!any) return; // the sceneLoaded call comes before the floor is built; RoomManager.Start calls again once it is
         Vector3 spot = new Vector3(floor.center.x, floor.max.y, floor.center.z);
         Vector3 toCam = Camera.main ? Vector3.ProjectOnPlane(Camera.main.transform.position - spot, Vector3.up) : Vector3.back;
         GameObject player = Instantiate(prefab, spot, Quaternion.LookRotation(toCam.sqrMagnitude > 0.0001f ? toCam : Vector3.back));

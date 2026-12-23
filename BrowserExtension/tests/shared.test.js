@@ -33,6 +33,10 @@ assert(!hasPass('reddit.com', { 'youtube.com': 2000 }, 1000));
     : url.includes(':47615/') ? { json: async () => ({ hello: 'other app' }) } : Promise.reject(new Error('refused'));
   assert.strictEqual((await gameStatus()).secondsLeft, 60);
   assert.strictEqual(GAME, 'http://localhost:47616/');
+  // a game build from before 1.4 still listens on 8080
+  global.fetch = async url => url.includes(':8080/') ? { json: async () => ({ secondsLeft: 5 }) } : Promise.reject(new Error('refused'));
+  assert.strictEqual((await gameStatus()).secondsLeft, 5);
+  assert.strictEqual(GAME, 'http://localhost:8080/');
   global.fetch = async () => { throw new Error('refused'); };
   assert.strictEqual(await gameStatus(), null);
   console.log('shared.js checks pass');

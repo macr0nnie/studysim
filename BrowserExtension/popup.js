@@ -12,6 +12,8 @@ function show(v) {
   for (const tab of document.querySelectorAll(".tabbar button")) tab.setAttribute("aria-pressed", tab.dataset.view === v);
   $("heading").textContent = v === "block" ? "Blocking" : v === "stats" ? "Stats" : "lofilife";
   $("view-focus").hidden = v !== "focus" || !status;
+  $("mini").hidden = v === "focus" || !status; // timer and play/pause stay one tap away on Stats and Blocking
+  $("pill").hidden = !$("mini").hidden;
   const stats = !!status || !!cache;
   $("view-stats").hidden = v !== "stats" || !stats;
   $("view-block").hidden = v !== "block";
@@ -20,7 +22,7 @@ function show(v) {
   if (v === "stats" && stats) loadHistory();
 }
 for (const tab of document.querySelectorAll(".tabbar button"))
-  tab.addEventListener("click", () => { show(tab.dataset.view); chrome.storage.local.set({ view: tab.dataset.view }); });
+  tab.addEventListener("click", () => show(tab.dataset.view));
 $("toBlocking").addEventListener("click", () => show("block"));
 
 // ---- Focus
@@ -46,8 +48,8 @@ async function refresh() {
   $("tagBtn").textContent = phase + (hasTag && status.tag ? ` · ${status.tag}` : "") + (hasTag ? " ▾" : "");
   $("tagBtn").disabled = !hasTag;
   $("mode").textContent = status.mode + (status.strict ? " · strict focus" : "");
-  $("toggle").innerHTML = running ? PAUSE : PLAY;
-  $("toggle").setAttribute("aria-label", running ? "Pause" : "Start");
+  for (const id of ["toggle", "miniToggle"]) { $(id).innerHTML = running ? PAUSE : PLAY; $(id).setAttribute("aria-label", running ? "Pause" : "Start"); }
+  $("miniTime").textContent = $("clock").textContent;
   $("lenBtn").textContent = `${studyMinutes} min`;
   $("lenBtn").disabled = running; // the game only takes a new length while the timer is stopped
   if (running) $("lengths").hidden = true;
@@ -61,7 +63,8 @@ async function refresh() {
 }
 
 async function act(action, extra) { try { await send(action, extra); } catch {} refresh(); }
-$("toggle").addEventListener("click", () => act(status && status.running ? "pause" : "start"));
+for (const id of ["toggle", "miniToggle"]) $(id).addEventListener("click", () => act(status && status.running ? "pause" : "start"));
+$("miniTime").addEventListener("click", () => show("focus"));
 // Reset sits next to Play, so it asks for a second tap before wiping the session.
 let resetArmed = 0;
 $("reset").addEventListener("click", () => {
@@ -291,6 +294,6 @@ for (const id of ["from", "to"]) $(id).addEventListener("change", () => { if ($(
 
 loadSettings().then(s => { settings = s; drawBlocking(); });
 chrome.storage.local.get("statsCache").then(r => { cache = r.statsCache || null; if (!status) show(view); });
-chrome.storage.local.get("view").then(r => show(r.view || "focus"));
+show("focus"); // the popup always opens on the timer
 refresh();
 setInterval(refresh, 1000);

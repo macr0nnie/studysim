@@ -1,6 +1,7 @@
 // Shared by the background worker and the pages. The game listens on the first free port of these
-// (same list as ChromeWebEx.Ports). Not 8080: dev servers and other apps often hold it.
-const PORTS = [47615, 47616, 47617];
+// (same list as ChromeWebEx.Ports). Not 8080: dev servers and other apps often hold it, but game
+// builds from before 1.4 still listen there, so it is tried last.
+const PORTS = [47615, 47616, 47617, 8080];
 let GAME = `http://localhost:${PORTS[0]}/`; // the port the game answered on last
 
 // Ready-made block lists the player switches on in the popup. "custom" is their own list.

@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The room falls apart while the player is on a distracting site during a study session. The browser
+// The room falls apart while the player is on a distracting site, whether or not a session is running; coins only
+// drain during a running study session. The browser
 // extension reports it ({"action":"distracted","site":"youtube.com"}, re-sent while the site stays open);
 // furniture tilts, wobbles and sags, small flames catch on a few pieces (DistractionFire), the lights flicker, and coins drain. Back on task ("focus" or "back", or no
 // report for Timeout seconds) the room puts itself back together. Settings > Focus can turn it off.
@@ -62,7 +63,7 @@ public class Distraction : MonoBehaviour
 
     public static void Clear() => lastReport = -999f;
     public static bool Reported => Time.unscaledTime - lastReport < Timeout;
-    // Reported during a running study session with the penalty on: what the room and the character react to.
+    // Reported with the penalty on: what the room and the character react to.
     public static bool Active => instance != null && instance.active;
 
     // Where a piece really is, ignoring the shaking, so saving the room never stores a fallen piece.
@@ -82,7 +83,8 @@ public class Distraction : MonoBehaviour
 
     private void Update()
     {
-        bool want = GameSettings.DistractionPenalty && Reported && timer != null && timer.IsTimerRunning && timer.IsStudySession;
+        bool want = GameSettings.DistractionPenalty && Reported;
+        bool session = timer != null && timer.IsTimerRunning && timer.IsStudySession;
         if (want && !active) Begin();
         if (!want && active) End();
 
@@ -90,7 +92,7 @@ public class Distraction : MonoBehaviour
         if (rest.Count > 0) Animate();
         if (level <= 0 && !want && rest.Count > 0) Restore();
 
-        if (want && currency != null && GameSettings.DistractionCoinsPerMinute > 0)
+        if (want && session && currency != null && GameSettings.DistractionCoinsPerMinute > 0)
         {
             coinClock += Time.deltaTime;
             float every = 60f / GameSettings.DistractionCoinsPerMinute;
@@ -130,7 +132,9 @@ public class Distraction : MonoBehaviour
             fire.Ignite(burnable);
         }
         UISound.Play(UISound.Cue.Warning);
-        Toast($"{Site} is pulling you away. Your room is falling apart, and it's costing you coins!");
+        bool session = timer != null && timer.IsTimerRunning && timer.IsStudySession;
+        Toast(session ? $"{Site} is pulling you away. Your room is falling apart, and it's costing you coins!"
+                      : $"{Site} is on your distracting list. Your room is falling apart!");
     }
 
     private void End()

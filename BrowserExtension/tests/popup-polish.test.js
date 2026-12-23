@@ -16,7 +16,12 @@ const game = `window.fetch=async(u,o)=>{if(o&&o.method==="POST"){posts.push(JSON
   assert.strictEqual(await p.textContent('#reset'), 'Tap to reset');
   await p.click('#reset'); await p.waitForTimeout(200);
   assert.deepStrictEqual(await p.evaluate(() => posts), ['reset']);
+  assert(await p.isVisible('#view-focus')); assert(!(await p.isVisible('#mini'))); // opens on the timer
   await p.click('[data-view=block]'); await p.waitForTimeout(1200);
+  assert(await p.isVisible('#mini')); assert(!(await p.isVisible('#pill')));
+  assert.strictEqual(await p.textContent('#miniTime'), '10:00');
+  await p.click('#miniToggle'); await p.waitForTimeout(200);
+  assert.deepStrictEqual(await p.evaluate(() => posts), ['reset', 'pause']);
   assert.strictEqual(await p.textContent('#summaryState'), 'On now');
   assert.match(await p.textContent('#summaryText'), /^Social media, video and streaming, during every focus session\.$/);
   await p.click('[data-pane=allow]'); await p.click('#allowOnly'); await p.click('[data-pane=lists]');

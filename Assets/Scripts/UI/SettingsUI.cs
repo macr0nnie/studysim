@@ -184,7 +184,7 @@ public class SettingsUI : MonoBehaviour
         "  set: study length in minutes (5-120, timer stopped)\n" +
         "  focus: on a study site, +1 XP at most once a minute\n" +
         "  distracted: on a distracting site, {\"action\":\"distracted\",\"site\":\"youtube.com\"}; re-send at least\n" +
-        "    every 45 s while it stays open (during a study session the room falls apart and coins drain)\n" +
+        "    every 45 s while it stays open (the room falls apart; during a study session coins drain too)\n" +
         "  back: left the distracting site (ends it, no XP)\n" +
         "  ping: connection check\n" +
         "GET on the same address returns {\"running\",\"studying\",\"secondsLeft\",\"mode\",\"strict\",\"distracted\"} so the\n" +
@@ -475,7 +475,7 @@ public class SettingsUI : MonoBehaviour
         testResult = MakeText("Result", page, "", LabelSize, MutedText, TextAlignmentOptions.Left);
         testResult.gameObject.AddComponent<LayoutElement>().preferredHeight = 22;
 
-        Switch(page, "Distractions break the room", "On a distracting site during a study session, your room falls apart and coins drain.",
+        Switch(page, "Distractions break the room", "On a distracting site, your room falls apart. During a study session, coins drain too.",
             () => GameSettings.DistractionPenalty, v => GameSettings.DistractionPenalty = v);
         AddSlider(page, "Coins lost per minute while distracted", 0, 30, GameSettings.DistractionCoinsPerMinute, v => $"{v:0}",
             v => GameSettings.DistractionCoinsPerMinute = Mathf.RoundToInt(v), out _);

@@ -8,7 +8,7 @@ let status = null, settings = null, view = "focus", studyMinutes = 25;
 // ---- Tabs. Blocking works without the game (it has its own schedule); Focus and Stats need it.
 function show(v) {
   view = v;
-  for (const tab of document.querySelectorAll(".tabbar button")) tab.setAttribute("aria-selected", tab.dataset.view === v);
+  for (const tab of document.querySelectorAll(".tabbar button")) tab.setAttribute("aria-pressed", tab.dataset.view === v);
   $("heading").textContent = v === "block" ? "Blocking" : v === "stats" ? "Stats" : "lofilife";
   $("view-focus").hidden = v !== "focus" || !status;
   $("view-stats").hidden = v !== "stats" || !status;
@@ -141,6 +141,8 @@ function siteChips(list, key) {
     const chip = Object.assign(document.createElement("span"), { className: "site" + (key ? "" : " fixed"), textContent: site });
     if (key) {
       const x = Object.assign(document.createElement("button"), { type: "button", textContent: "×", title: `Remove ${site}` });
+      x.setAttribute("aria-label", `Remove ${site}`);
+      x.dataset.key = `x-${key}-${site}`;
       x.addEventListener("click", () => save({ [key]: settings[key].filter(s => s !== site) }));
       chip.append(x);
     }
@@ -149,18 +151,35 @@ function siteChips(list, key) {
   return box;
 }
 
+// The Blocking tab is rebuilt on every change, so put keyboard focus back where it was (or on the
+// nearest survivor, e.g. the next chip after one is removed).
 function drawBlocking() {
+  const active = document.activeElement, key = active && active.dataset && active.dataset.key;
+  const siblings = key ? [...document.querySelectorAll(`[data-key^="${key.split("-").slice(0, 2).join("-")}-"]`)].map(e => e.dataset.key) : [];
+  redrawBlocking();
+  if (!key) return;
+  const at = siblings.indexOf(key), find = k => k && document.querySelector(`[data-key="${CSS.escape(k)}"]`);
+  const target = find(key) || find(siblings[at + 1]) || find(siblings[at - 1]) || (key.startsWith("x-") && (find(`add-${key.split("-")[1]}`) || find(`open-${key.split("-")[1]}`)));
+  if (target) target.focus();
+}
+
+function redrawBlocking() {
   const rows = [...Object.entries(PRESETS), ["custom", { name: "My list", emoji: "✏️", sites: settings.custom }]];
   $("lists").replaceChildren(...rows.map(([key, p]) => {
     const row = document.createElement("div");
     row.className = "list";
     row.innerHTML = `<div class="list-head"><button type="button"><span class="emo"></span><span class="list-text"><b></b><span></span></span></button><input type="checkbox" class="switch"></div>`;
     row.querySelector(".emo").textContent = p.emoji;
+    row.querySelector(".emo").setAttribute("aria-hidden", "true");
     row.querySelector("b").textContent = p.name;
     row.querySelector(".list-text span").textContent = p.sites.length ? p.sites.join(", ") : "Add your own sites";
     const sw = row.querySelector(".switch");
     sw.checked = !!settings.lists[key];
     sw.setAttribute("aria-label", `Block ${p.name}`);
+    sw.dataset.key = `sw-${key}`;
+    const head = row.querySelector(".list-head button");
+    head.dataset.key = `open-${key}`;
+    head.setAttribute("aria-expanded", openList === key);
     sw.addEventListener("change", () => save({ lists: { ...settings.lists, [key]: sw.checked } }));
     row.querySelector(".list-head button").addEventListener("click", () => { openList = openList === key ? "" : key; drawBlocking(); });
     if (openList === key) {
@@ -181,6 +200,8 @@ function drawBlocking() {
   $("to").value = settings.schedule.to;
   $("days").replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(d => {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: "SMTWTFS"[d] });
+    b.setAttribute("aria-label", ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]);
+    b.dataset.key = `day-${d}`;
     b.setAttribute("aria-pressed", settings.schedule.days.includes(d));
     b.addEventListener("click", () => {
       const days = settings.schedule.days.includes(d) ? settings.schedule.days.filter(x => x !== d) : [...settings.schedule.days, d];
@@ -194,7 +215,7 @@ function drawBlocking() {
 function addForm(key, placeholder) {
   const form = Object.assign(document.createElement("form"), { className: "add" });
   form.dataset.list = key;
-  form.innerHTML = `<input aria-label="Add a site"><button class="btn">Add</button>`;
+  form.innerHTML = `<input aria-label="Add a site" data-key="add-${key}"><button class="btn">Add</button>`;
   form.querySelector("input").placeholder = placeholder;
   return form;
 }
@@ -217,9 +238,9 @@ function showLock() {
   $("blockForm").disabled = locked;
 }
 
-for (const tab of document.querySelectorAll(".seg[role=tablist] button"))
+for (const tab of document.querySelectorAll(".seg[data-pane-group] button"))
   tab.addEventListener("click", () => {
-    for (const t of tab.parentElement.children) t.setAttribute("aria-selected", t === tab);
+    for (const t of tab.parentElement.children) t.setAttribute("aria-pressed", t === tab);
     for (const pane of ["lists", "allow", "schedule"]) $("pane-" + pane).hidden = pane !== tab.dataset.pane;
   });
 for (const seg of document.querySelectorAll("[data-setting]"))

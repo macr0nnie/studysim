@@ -64,22 +64,22 @@
     <section id="view-block" hidden>
       <div id="lockNote" class="note" hidden>Locked until this focus session ends.</div>
       <fieldset id="blockForm">
-        <div class="seg" role="tablist" aria-label="Blocking">
-          <button type="button" role="tab" data-pane="lists" aria-selected="true">Block lists</button>
-          <button type="button" role="tab" data-pane="allow" aria-selected="false">Allow only</button>
-          <button type="button" role="tab" data-pane="schedule" aria-selected="false">Schedule</button>
+        <div class="seg" data-pane-group role="group" aria-label="Blocking settings">
+          <button type="button" data-pane="lists" aria-pressed="true">Block lists</button>
+          <button type="button" data-pane="allow" aria-pressed="false">Allow only</button>
+          <button type="button" data-pane="schedule" aria-pressed="false">Schedule</button>
         </div>
 
         <div id="pane-lists">
           <div id="lists" class="card rows"></div>
           <p class="label">Block during</p>
-          <div class="seg small-seg" data-setting="block">
+          <div class="seg small-seg" data-setting="block" role="group" aria-label="Block during">
             <button type="button" data-value="strict">Strict sessions</button>
             <button type="button" data-value="always">Every session</button>
             <button type="button" data-value="off">Never</button>
           </div>
           <p class="label">When I open a blocked site</p>
-          <div class="seg small-seg" data-setting="strictness">
+          <div class="seg small-seg" data-setting="strictness" role="group" aria-label="When I open a blocked site">
             <button type="button" data-value="remind">Remind me</button>
             <button type="button" data-value="block">Block it</button>
             <button type="button" data-value="lock">Lock it</button>
@@ -92,7 +92,7 @@
             <label class="row-between switch-row"><span><b>Allow only these sites</b><span class="muted small block">Every other site is blocked while blocking is on</span></span>
               <input type="checkbox" id="allowOnly" class="switch"></label>
             <div id="studySites" class="sites"></div>
-            <form class="add" data-list="study"><input placeholder="Add a site you need, e.g. github.com" aria-label="Add an allowed site"><button class="btn">Add</button></form>
+            <form class="add" data-list="study"><input data-key="add-study" placeholder="Add a site you need, e.g. github.com" aria-label="Add an allowed site"><button class="btn">Add</button></form>
             <p class="muted small help">These are also your work sites: time on them earns focus XP.</p>
           </div>
         </div>
@@ -101,7 +101,7 @@
           <div class="card">
             <label class="row-between switch-row"><span><b>Focus hours</b><span class="muted small block">Block distracting sites at these times, even with the game closed</span></span>
               <input type="checkbox" id="schedOn" class="switch"></label>
-            <div id="days" class="days"></div>
+            <div id="days" class="days" role="group" aria-label="Days"></div>
             <div class="times"><input type="time" id="from" aria-label="From"><span class="muted">to</span><input type="time" id="to" aria-label="To"></div>
           </div>
         </div>
@@ -109,10 +109,10 @@
     </section>
   </main>
 
-  <nav class="tabbar" role="tablist" aria-label="Sections">
-    <button role="tab" data-view="focus" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Focus</button>
-    <button role="tab" data-view="stats" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V11l3-2v12M11 21V6l4-2v17M17 21v-8l3-1v9"/></svg>Stats</button>
-    <button role="tab" data-view="block" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Blocking</button>
+  <nav class="tabbar" aria-label="Sections">
+    <button data-view="focus" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Focus</button>
+    <button data-view="stats" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V11l3-2v12M11 21V6l4-2v17M17 21v-8l3-1v9"/></svg>Stats</button>
+    <button data-view="block" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Blocking</button>
   </nav>
   <script src="shared.js"></script>
   <script src="stats-data.js"></script>

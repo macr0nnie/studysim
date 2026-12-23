@@ -137,7 +137,7 @@ public class CharacterBehaviour : MonoBehaviour
         FurnitureItem item = room.ItemOf(p);
         data = item == null ? default : item.lie;
         if (data.enabled) return true;
-        if (Named(p, "bed") && !Named(p, "plane")) { data.enabled = true; return true; }
+        if (item != null ? item.category == StoreCategory.Beds : Named(p, "bed") && !Named(p, "plane") && !Named(p, "tray")) { data.enabled = true; return true; }
         return false;
     }
 

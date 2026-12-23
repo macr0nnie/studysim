@@ -15,15 +15,6 @@ public static class StudyGirlTools
 
     static readonly string[] OneShots = { "PageTurn", "StretchYawn", "Drinking", "Frustrated" };   // trigger names = clip names
     static readonly HashSet<string> Loops = new HashSet<string> { "Idle", "Walk", "Studying", "Typing", "Sleeping", "Sad", "Writing", "Thinking", "ListenMusic" };
-    // Default outfit; every other part starts hidden. Body regions hidden under clothes (same as the Blender "hides" prop).
-    static readonly string[] Outfit = { "Hair_01", "Acc_02", "Top_01", "Bottom_01", "Shoes_01", "Phones_01", "Glasses_01" };
-    static readonly Dictionary<string, string[]> Hides = new Dictionary<string, string[]>
-    {
-        { "Top_01", new[] { "Body_Torso", "Body_Arms" } }, { "Top_02", new[] { "Body_Torso", "Body_Arms" } }, { "Top_03", new[] { "Body_Torso", "Body_Arms" } },
-        { "Bottom_01", new[] { "Body_Legs" } }, { "Bottom_03", new[] { "Body_Legs" } },
-        { "Shoes_01", new[] { "Body_Feet" } }, { "Shoes_02", new[] { "Body_Feet" } }, { "Shoes_03", new[] { "Body_Feet" } },
-    };
-
     [MenuItem("Study Sim/Character/Set Up StudyGirl")]
     public static void SetUp()
     {
@@ -130,13 +121,7 @@ public static class StudyGirlTools
         var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
         var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
         go.name = "StudyGirl";
-        var hidden = new HashSet<string>(Outfit.Where(Hides.ContainsKey).SelectMany(p => Hides[p]));
-        foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-        {
-            string n = r.gameObject.name;
-            bool body = n.StartsWith("Body_");
-            r.gameObject.SetActive(body ? !hidden.Contains(n) : Outfit.Contains(n));
-        }
+        CharacterOutfit.Apply(go, new int[CharacterOutfit.Slots.Length]);   // default outfit; the game applies the saved one
         if (!go.TryGetComponent(out Animator anim)) anim = go.AddComponent<Animator>();
         anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
         anim.applyRootMotion = false;

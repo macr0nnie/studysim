@@ -641,6 +641,8 @@ public class RoomManager : MonoBehaviour
 
     // Overlap check on the piece's own bounds, shrunk a little so touching a neighbour, the wall or the
     // piece it stands on is fine. Floor and ceiling pieces must also stay over the room's floor.
+    public bool Fits(GameObject piece) => IsValidPlacement(piece, null); // on the floor, clear of other pieces
+
     private bool IsValidPlacement(GameObject piece, GameObject support)
     {
         Bounds bounds = GetBounds(piece);

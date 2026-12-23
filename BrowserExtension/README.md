@@ -29,7 +29,7 @@ On a fresh install a welcome page (`welcome.html`) opens once: it checks the con
 The listing text, permission justifications and images are in [`store/`](store/).
 
 ## How it talks to the game
-The extension uses plain HTTP on `http://localhost:47615/`, which `ChromeWebEx.cs` serves while the game runs. If that port is taken the game uses 47616, then 47617; the extension tries the same list (`PORTS` in `shared.js`, `ChromeWebEx.Ports` in the game: keep them in step).
+The extension uses plain HTTP on `http://localhost:47615/`, which `ChromeWebEx.cs` serves while the game runs. If that port is taken the game uses 47616, then 47617; the extension tries the same list (`PORTS` in `shared.js`, `ChromeWebEx.Ports` in the game: keep them in step). The extension also tries 8080 last, for game builds from before 1.4.
 
 - **GET** returns `{"running","studying","secondsLeft","phaseSeconds","mode","strict","distracted"}`, plus stats (`level`, `xp`, `xpNext`, `todayMinutes`, `todaySessions`, `distractionsToday`, `streak`, `week` (7 days, today last), `topSubject`) and `theme` (the menu palette as hex). Older game builds leave the stats out and the popup hides them. Also `tag` (current) and `tags` (used before, most studied first).
 - **GET /stats** returns `{"entries":[{"day","subject","minutes","sessions"}]}`, the whole study log, for the graphs page.

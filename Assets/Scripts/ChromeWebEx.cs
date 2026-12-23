@@ -12,8 +12,8 @@ using UnityEngine;
 //   set                     set the study length in minutes (5-120), only while the timer is stopped
 //   focus                   "I'm on a study site": +1 XP, at most once a minute (anything on this PC can
 //                           reach localhost, so rewards are rate-limited rather than trusted)
-//   distracted              "I'm on a distracting site", with {"site":"youtube.com"}: during a study session the
-//                           room falls apart and coins drain. Re-send it at least every 45 s while the site
+//   distracted              "I'm on a distracting site", with {"site":"youtube.com"}: the room falls apart (and
+//                           during a study session coins drain). Re-send it at least every 45 s while the site
 //                           stays open; it ends on "focus", "back" or when the reports stop.
 //   back                    left the distracting site (no XP, unlike focus)
 //   ping                    connection check, changes nothing

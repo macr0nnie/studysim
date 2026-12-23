@@ -15,7 +15,10 @@ chrome.tabs.onActivated.addListener(() => check());
 chrome.tabs.onUpdated.addListener((tabId, change, tab) => { if (change.url && tab.active) check(); });
 chrome.windows.onFocusChanged.addListener(() => check());
 
-async function check() {
+// Tabs close and windows lose focus mid-check; those are expected, so they don't land in the extension's error list.
+const check = () => checkTab().catch(() => {});
+
+async function checkTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab || !tab.url || !/^https?:/.test(tab.url)) return;
   const host = hostOf(tab.url);

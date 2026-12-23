@@ -4,6 +4,7 @@ const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5
 const PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const LENGTHS = [15, 25, 45, 60, 90];
 let status = null, settings = null, view = "focus", studyMinutes = 25;
+let cache = null; // {status, entries, at}: the last stats seen, so the Stats tab still works with the game closed
 
 // ---- Tabs. Blocking works without the game (it has its own schedule); Focus and Stats need it.
 function show(v) {
@@ -11,10 +12,12 @@ function show(v) {
   for (const tab of document.querySelectorAll(".tabbar button")) tab.setAttribute("aria-pressed", tab.dataset.view === v);
   $("heading").textContent = v === "block" ? "Blocking" : v === "stats" ? "Stats" : "lofilife";
   $("view-focus").hidden = v !== "focus" || !status;
-  $("view-stats").hidden = v !== "stats" || !status;
+  const stats = !!status || !!cache;
+  $("view-stats").hidden = v !== "stats" || !stats;
   $("view-block").hidden = v !== "block";
-  $("offline").hidden = !!status || v === "block";
-  if (v === "stats" && status) loadHistory();
+  $("offline").hidden = !!status || v === "block" || (v === "stats" && stats);
+  $("allStats").hidden = !status; // the full stats page reads the game directly
+  if (v === "stats" && stats) loadHistory();
 }
 for (const tab of document.querySelectorAll(".tabbar button"))
   tab.addEventListener("click", () => { show(tab.dataset.view); chrome.storage.local.set({ view: tab.dataset.view }); });
@@ -29,6 +32,7 @@ async function refresh() {
   show(view);
   if (settings) {
     showLock();
+    showSummary();
     const lists = Object.keys(settings.lists).filter(k => settings.lists[k] && (k !== "custom" || settings.custom.length)).length;
     $("blockChip").textContent = settings.allowOnly ? "Allow-only on" : settings.block === "off" ? "Blocking off" : `${lists} block list${lists === 1 ? "" : "s"} on`;
   }
@@ -58,7 +62,14 @@ async function refresh() {
 
 async function act(action, extra) { try { await send(action, extra); } catch {} refresh(); }
 $("toggle").addEventListener("click", () => act(status && status.running ? "pause" : "start"));
-$("reset").addEventListener("click", () => act("reset"));
+// Reset sits next to Play, so it asks for a second tap before wiping the session.
+let resetArmed = 0;
+$("reset").addEventListener("click", () => {
+  if (Date.now() < resetArmed) { resetArmed = 0; $("reset").textContent = "Reset"; act("reset"); return; }
+  resetArmed = Date.now() + 3000;
+  $("reset").textContent = "Tap to reset";
+  setTimeout(() => { if (Date.now() >= resetArmed) $("reset").textContent = "Reset"; }, 3000);
+});
 $("lenBtn").addEventListener("click", () => {
   $("lengths").hidden = !$("lengths").hidden;
   $("lengths").replaceChildren(...LENGTHS.map(m => {
@@ -95,17 +106,32 @@ function showStats(st) {
 }
 
 // The week as a skyline: a building a day, as tall as the time studied, with a lit window per finished session.
-let historyAt = 0;
+let historyAt = 0, historyLive = false;
 async function loadHistory() {
-  if (Date.now() - historyAt < 10000) return;
+  if (Date.now() - historyAt < 10000 && !!status === historyLive) return;
   historyAt = Date.now();
-  let entries = [];
+  historyLive = !!status;
+  if (!status) { // game closed: last synced numbers, said plainly
+    showStats(cache.status);
+    drawSkyline(cache.entries, `Game closed · synced ${ago(cache.at)}`);
+    return;
+  }
+  let entries = null;
   try { entries = (await (await fetch(GAME + "stats", { cache: "no-store", signal: AbortSignal.timeout(2000) })).json()).entries || []; } catch {}
+  if (entries && status && status.level !== undefined) {
+    cache = { status, entries, at: Date.now() };
+    chrome.storage.local.set({ statsCache: cache });
+  }
+  drawSkyline(entries || (cache && cache.entries) || []);
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+
+function drawSkyline(entries, note) {
   const today = new Date(), days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push({ key: dayKey(d), d, minutes: 0, sessions: 0 }); }
   for (const e of entries) { const day = days.find(x => x.key === e.day); if (day) { day.minutes += e.minutes; day.sessions += e.sessions; } }
   const max = Math.max(60, ...days.map(d => d.minutes)), total = days.reduce((a, d) => a + d.sessions, 0);
-  $("skyNote").textContent = total ? `${total} sessions · ${fmt(days.reduce((a, d) => a + d.minutes, 0))} · each lit window is a session` : "Finish a session to light your first window";
+  $("skyNote").textContent = note || (total ? `${total} sessions · ${fmt(days.reduce((a, d) => a + d.minutes, 0))} · each lit window is a session` : "Finish a session to light your first window");
   $("skyline").setAttribute("aria-label", "Sessions in the last 7 days: " + days.map(d => d.sessions).join(", "));
   $("skyline").replaceChildren(...days.map((day, i) => {
     const col = document.createElement("div"), tower = document.createElement("div"), label = document.createElement("div");
@@ -193,6 +219,9 @@ function redrawBlocking() {
   for (const seg of document.querySelectorAll("[data-setting]"))
     for (const b of seg.children) b.setAttribute("aria-pressed", settings[seg.dataset.setting] === b.dataset.value);
   $("strictHelp").textContent = STRICT_HELP[settings.strictness];
+  $("lists").classList.toggle("paused", settings.allowOnly);
+  $("listsPaused").hidden = !settings.allowOnly;
+  showSummary();
   $("allowOnly").checked = settings.allowOnly;
   $("studySites").replaceWith(Object.assign(siteChips(settings.study, "study"), { id: "studySites" }));
   $("schedOn").checked = settings.schedule.on;
@@ -231,6 +260,17 @@ document.addEventListener("submit", e => {
   if (again) again.focus();
 });
 
+// One line on top of Blocking that says what is true now.
+function showSummary() {
+  const s = settings, names = [...Object.entries(PRESETS).filter(([k]) => s.lists[k]).map(([, p]) => p.name.toLowerCase()), ...(s.lists.custom && s.custom.length ? ["your list"] : [])];
+  const what = s.allowOnly ? `Everything except ${s.study.length} allowed site${s.study.length === 1 ? "" : "s"}` : names.length ? names.join(", ").replace(/^./, c => c.toUpperCase()) : "Nothing";
+  const when = [s.block === "always" ? "every focus session" : s.block === "strict" ? "strict focus sessions" : "", s.schedule.on ? `focus hours ${s.schedule.from}–${s.schedule.to}` : ""].filter(Boolean);
+  const on = blockingNow(status, s);
+  $("summaryState").textContent = on ? "On now" : "Off now";
+  $("summaryState").className = "chip" + (on ? " ok" : "");
+  $("summaryText").textContent = when.length ? `${what}, during ${when.join(" and ")}.` : "Blocking is off. Pick when to block below.";
+}
+
 // "Lock it": no changes while blocking is on during a session.
 function showLock() {
   const locked = settings.strictness === "lock" && !!status && status.running && status.studying && blockingNow(status, settings);
@@ -250,6 +290,7 @@ $("schedOn").addEventListener("change", () => save({ schedule: { ...settings.sch
 for (const id of ["from", "to"]) $(id).addEventListener("change", () => { if ($(id).value) save({ schedule: { ...settings.schedule, [id]: $(id).value } }); });
 
 loadSettings().then(s => { settings = s; drawBlocking(); });
+chrome.storage.local.get("statsCache").then(r => { cache = r.statsCache || null; if (!status) show(view); });
 chrome.storage.local.get("view").then(r => show(r.view || "focus"));
 refresh();
 setInterval(refresh, 1000);

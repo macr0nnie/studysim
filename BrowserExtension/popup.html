@@ -63,6 +63,7 @@
 
     <section id="view-block" hidden>
       <div id="lockNote" class="note" hidden>Locked until this focus session ends.</div>
+      <p class="summary"><span id="summaryState" class="chip">Off now</span> <span id="summaryText"></span></p>
       <fieldset id="blockForm">
         <div class="seg" data-pane-group role="group" aria-label="Blocking settings">
           <button type="button" data-pane="lists" aria-pressed="true">Block lists</button>
@@ -71,10 +72,11 @@
         </div>
 
         <div id="pane-lists">
+          <p id="listsPaused" class="note" hidden>Allow only is on, so these lists are paused.</p>
           <div id="lists" class="card rows"></div>
           <p class="label">Block during</p>
           <div class="seg small-seg" data-setting="block" role="group" aria-label="Block during">
-            <button type="button" data-value="strict">Strict sessions</button>
+            <button type="button" data-value="strict">Strict focus only</button>
             <button type="button" data-value="always">Every session</button>
             <button type="button" data-value="off">Never</button>
           </div>
